@@ -600,14 +600,20 @@
             document.body.removeChild(ta);
         }
 
-        const BANK_STORAGE_KEY = 'lao_smart_bank_standalone_v2';
+        const BANK_STORAGE_KEY = 'lao_smart_bank_standalone_v3';
         const AUTH_SESSION_KEY = 'lao_smart_bank_customer_session_v1';
         const AUTH_ROOM_KEY = 'lao_smart_bank_active_room_v1';
-        const RATES_PER_USD = { USD: 1, LAK: 23000, VND: 25700 };
+        // 1 USD = 23,000 LAK = 24,500 VND (ວົງເງິນ 1,000 USD = 23,000,000 ₭ = 24,500,000 ₫)
+        const RATES_PER_USD = { USD: 1, LAK: 23000, VND: 24500 };
         const CURRENCY_INFO = {
             LAK: { symbol: '₭', code: 'LAK' },
             USD: { symbol: '$', code: 'USD' },
             VND: { symbol: '₫', code: 'VND' }
+        };
+        const SLIDER_CONFIG_BY_CURR = {
+            LAK: { min: 100000, max: 100000000, step: 100000, defaultVal: 23000000 },
+            VND: { min: 100000, max: 100000000, step: 100000, defaultVal: 24500000 },
+            USD: { min: 10, max: 5000, step: 10, defaultVal: 1000 }
         };
 
         function normalizeOwnerName(name) {
@@ -651,7 +657,7 @@
                 currency: 'LAK',
                 activeSection: 'overview',
                 selectedAccountId: primaryAccNum,
-                dailyLimitUsd: 1000, // = 23,000,000 ₭ ເມື່ອ RATE = 23,000
+                dailyLimitUsd: 1000, // = 23,000,000 ₭ = 24,500,000 ₫ = $1,000
                 dailyUsedUsd: 0,
                 dailyUsageDate: today,
                 cardSettings: {
@@ -749,7 +755,6 @@
 
                 if (data.rates && Number(data.rates.LAK) > 0) {
                     RATES_PER_USD.LAK = Number(data.rates.LAK);
-                    if (Number(data.rates.VND) > 0) RATES_PER_USD.VND = Number(data.rates.LAK) / Number(data.rates.VND);
                 }
 
                 const rawAccounts = Array.isArray(data.accounts) ? data.accounts : [];
@@ -1428,17 +1433,20 @@
                 : 'btn-press px-3.5 py-1.5 rounded-xl bg-slate-700 text-slate-300 font-extrabold text-xs';
 
             const slider = document.getElementById('dailyLimitSlider');
-            const minLak = 100000;
-            const maxLak = 100000000;
-            const stepLak = 100000;
-            const curLak = Math.min(maxLak, Math.max(minLak, Math.round(convertFromUsd(bankState.dailyLimitUsd, 'LAK'))));
-            slider.min = String(minLak);
-            slider.max = String(maxLak);
-            slider.step = String(stepLak);
-            slider.value = String(curLak);
+            const curr = bankState.currency || 'LAK';
+            const scfg = SLIDER_CONFIG_BY_CURR[curr] || SLIDER_CONFIG_BY_CURR.LAK;
+            const rawConverted = convertFromUsd(bankState.dailyLimitUsd, curr);
+            const curVal = curr === 'USD'
+                ? Math.min(scfg.max, Math.max(scfg.min, Math.round(rawConverted / scfg.step) * scfg.step))
+                : Math.min(scfg.max, Math.max(scfg.min, Math.round(rawConverted / scfg.step) * scfg.step));
+
+            slider.min = String(scfg.min);
+            slider.max = String(scfg.max);
+            slider.step = String(scfg.step);
+            slider.value = String(curVal);
             document.getElementById('dailyLimitSliderLabel').textContent = formatBankAmount(metrics.dailyLimitUsd);
-            document.getElementById('limitMinHint').textContent = formatBankAmount(convertToUsd(minLak, 'LAK'));
-            document.getElementById('limitMaxHint').textContent = formatBankAmount(convertToUsd(maxLak, 'LAK'));
+            document.getElementById('limitMinHint').textContent = formatBankAmount(convertToUsd(scfg.min, curr));
+            document.getElementById('limitMaxHint').textContent = formatBankAmount(convertToUsd(scfg.max, curr));
         }
 
         function renderHistoryRows() {
@@ -1751,8 +1759,10 @@
         });
 
         document.getElementById('dailyLimitSlider').addEventListener('input', (e) => {
-            const lakVal = parseFloat(e.target.value) || 23000000;
-            bankState.dailyLimitUsd = convertToUsd(lakVal, 'LAK');
+            const val = parseFloat(e.target.value);
+            const curr = bankState.currency || 'LAK';
+            const fallback = (SLIDER_CONFIG_BY_CURR[curr] || SLIDER_CONFIG_BY_CURR.LAK).defaultVal;
+            bankState.dailyLimitUsd = convertToUsd(isNaN(val) ? fallback : val, curr);
             saveBankState();
             renderAllBankUI();
         });
