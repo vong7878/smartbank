@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>ທະນາຄານ (Lao Smart Bank - Standalone)</title>
     <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.min.js"></script>
     <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Lao:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <style>
         * {
@@ -402,8 +403,11 @@
                                 <span>🖼️ ອັບໂຫຼດຮູບ QR ເພື່ອໂອນ</span>
                                 <input id="qrImageFileInput" type="file" accept="image/*" class="hidden">
                             </label>
-                            <span id="qrScanHintText" class="text-[10px] text-slate-400">ສະແກນແລ້ວຈະໄປໜ້າໂອນເງິນອັດຕະໂນມັດ</span>
+                            <button type="button" id="btnTestSampleQrTransfer" class="btn-press px-2.5 py-1.5 rounded-xl bg-purple-500/20 hover:bg-purple-500/35 border border-purple-400/40 text-[11px] font-bold text-purple-200">
+                                ⚡ ທົດສອບສະແກນ QR ໂອນເງິນ
+                            </button>
                         </div>
+                        <div id="qrScanHintText" class="text-[10px] text-slate-400">ຮອງຮັບທັງ jsQR ແລະ BarcodeDetector • ສະແກນແລ້ວຈະໄປໜ້າໂອນເງິນອັດຕະໂນມັດ</div>
                     </div>
 
                     <div class="mb-3">
@@ -988,12 +992,47 @@
         let historyFilterKind = 'all';
         let pendingTransferPayload = null;
 
-        // ຈັດການກ້ອງສະແກນ QR ເພື່ອໂອນເງິນ (QR Camera Scanner)
+        // ຈັດການກ້ອງສະແກນ QR ເພື່ອໂອນເງິນ (jsQR + BarcodeDetector)
         let qrCameraStream = null;
         let qrScanLoopId = null;
         let qrFacingMode = 'environment';
         let qrLastScannedText = '';
         let qrLastScannedAt = 0;
+        let qrWorkCanvas = null;
+
+        function getQrWorkCanvas(w, h) {
+            if (!qrWorkCanvas) qrWorkCanvas = document.createElement('canvas');
+            if (qrWorkCanvas.width !== w) qrWorkCanvas.width = w;
+            if (qrWorkCanvas.height !== h) qrWorkCanvas.height = h;
+            return qrWorkCanvas;
+        }
+
+        async function decodeQrFromImageSource(source, width, height) {
+            if (typeof window.jsQR === 'function' && width > 0 && height > 0) {
+                try {
+                    const maxDim = 900;
+                    const scale = Math.min(1, maxDim / Math.max(width, height));
+                    const cw = Math.max(1, Math.round(width * scale));
+                    const ch = Math.max(1, Math.round(height * scale));
+                    const c = getQrWorkCanvas(cw, ch);
+                    const ctx = c.getContext('2d', { willReadFrequently: true });
+                    ctx.drawImage(source, 0, 0, cw, ch);
+                    const imgData = ctx.getImageData(0, 0, cw, ch);
+                    const code = window.jsQR(imgData.data, cw, ch, { inversionAttempts: 'attemptBoth' });
+                    if (code && code.data) return String(code.data).trim();
+                } catch (e) {}
+            }
+            if (typeof window.BarcodeDetector === 'function') {
+                try {
+                    const detector = new window.BarcodeDetector({ formats: ['qr_code'] });
+                    const codes = await detector.detect(source);
+                    if (codes && codes.length > 0 && codes[0].rawValue) {
+                        return String(codes[0].rawValue).trim();
+                    }
+                } catch (e) {}
+            }
+            return '';
+        }
 
         function updateQrCameraUi(state, msg) {
             const dot = document.getElementById('qrCamDot');
@@ -1045,7 +1084,6 @@
             const result = { accNumber: '', recipientName: '', amount: '', note: '', raw: text };
             if (!text) return result;
 
-            // ຮູບແບບ LAOSMARTQR|ACC:...|AMT:...|NOTE:...
             if (text.toUpperCase().startsWith('LAOSMARTQR|')) {
                 text.split('|').forEach(part => {
                     const idx = part.indexOf(':');
@@ -1064,7 +1102,6 @@
                 return result;
             }
 
-            // ຮູບແບບ JSON ເຊັ່ນ {"acc":"123","name":"...","amount":50000,"note":"..."}
             if (text.startsWith('{') && text.endsWith('}')) {
                 try {
                     const obj = JSON.parse(text);
@@ -1078,7 +1115,6 @@
                 } catch (e) {}
             }
 
-            // ຂໍ້ຄວາມທົ່ວໄປ ຫຼື ເລກບັນຊີໂດຍກົງ
             const accMatch = text.match(/(?:ACC|ACCOUNT)[:=\s]*([A-Za-z0-9_-]+)/i);
             const amtMatch = text.match(/(?:AMT|AMOUNT)[:=\s]*([\d.,]+)/i);
             if (accMatch) result.accNumber = accMatch[1].trim();
@@ -1138,22 +1174,14 @@
                 await video.play();
                 updateQrCameraUi('active', 'ກຳລັງສະແກນ QR...');
 
-                const hasDetector = typeof window.BarcodeDetector === 'function';
-                const detector = hasDetector ? new window.BarcodeDetector({ formats: ['qr_code'] }) : null;
-                if (!hasDetector) {
-                    document.getElementById('qrScanHintText').textContent = 'ເບຣົາເຊີນີ້ບໍ່ມີ BarcodeDetector ໃນຕົວ • ແນະນຳໃຊ້ "ອັບໂຫຼດຮູບ QR"';
-                }
-
                 const scanFrame = async () => {
                     if (!qrCameraStream || video.paused || video.ended) return;
-                    if (detector && video.readyState >= 2) {
-                        try {
-                            const codes = await detector.detect(video);
-                            if (codes && codes.length > 0 && codes[0].rawValue) {
-                                handleScannedQrForTransfer(codes[0].rawValue);
-                                return;
-                            }
-                        } catch (e) {}
+                    if (video.readyState >= 2 && video.videoWidth > 0 && video.videoHeight > 0) {
+                        const found = await decodeQrFromImageSource(video, video.videoWidth, video.videoHeight);
+                        if (found) {
+                            handleScannedQrForTransfer(found);
+                            return;
+                        }
                     }
                     qrScanLoopId = requestAnimationFrame(scanFrame);
                 };
@@ -1172,17 +1200,12 @@
             const objectUrl = URL.createObjectURL(file);
             img.onload = async () => {
                 URL.revokeObjectURL(objectUrl);
-                if (typeof window.BarcodeDetector === 'function') {
-                    try {
-                        const detector = new window.BarcodeDetector({ formats: ['qr_code'] });
-                        const codes = await detector.detect(img);
-                        if (codes && codes.length > 0 && codes[0].rawValue) {
-                            handleScannedQrForTransfer(codes[0].rawValue);
-                            return;
-                        }
-                    } catch (e) {}
+                const found = await decodeQrFromImageSource(img, img.naturalWidth || img.width, img.naturalHeight || img.height);
+                if (found) {
+                    handleScannedQrForTransfer(found);
+                } else {
+                    showBankToast('ບໍ່ພົບລະຫັດ QR ໃນຮູບນີ້ ລອງຮູບ QR ທີ່ຄົມຊັດຂຶ້ນ', '⚠️', true);
                 }
-                showBankToast('ບໍ່ພົບລະຫັດ QR ໃນຮູບນີ້ ຫຼື ເບຣົາເຊີບໍ່ຮອງຮັບການອ່ານຮູບ QR', '⚠️', true);
             };
             img.onerror = () => {
                 URL.revokeObjectURL(objectUrl);
@@ -1819,6 +1842,9 @@
             const file = e.target.files && e.target.files[0];
             if (file) scanUploadedQrImage(file);
             e.target.value = '';
+        });
+        document.getElementById('btnTestSampleQrTransfer').addEventListener('click', () => {
+            handleScannedQrForTransfer('LAOSMARTQR|ACC:101681688|NAME:ສົມໃຈ ວົງສະຫວັນ|AMT:50000|NOTE:ໂອນຜ່ານ QR ທົດສອບ');
         });
 
         document.getElementById('transferForm').addEventListener('submit', (e) => {
