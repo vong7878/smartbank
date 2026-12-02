@@ -1656,6 +1656,54 @@
                 ? initElectricInCurr.toFixed(2)
                 : Math.round(initElectricInCurr);
         });
+        function renderTransactions(txList, activeAccountId, myAccountIds = [], viewMode = 'selected') {
+  const activeId = String(activeAccountId || '').trim();
+  const ownedSet = new Set((myAccountIds || []).map(id => String(id).trim()).filter(Boolean));
+
+  // 1. ກອງຕາມໂໝດ: 'selected' = ສະເພາະບັນຊີທີ່ເລືອກ, 'all_mine' = ທຸກບັນຊີຂອງຂ້ອຍ
+  const filtered = (txList || []).filter(tx => {
+    const fromId = String(tx.fromAccountId || '').trim();
+    const toId = String(tx.toAccountId || '').trim();
+
+    if (viewMode === 'all_mine' && ownedSet.size > 0) {
+      return ownedSet.has(fromId) || ownedSet.has(toId);
+    }
+    if (activeId) {
+      return fromId === activeId || toId === activeId;
+    }
+    return true;
+  });
+
+  // 2. ຈັດລຽງໃໝ່ສຸດຂຶ້ນກ່ອນ
+  filtered.sort((a, b) => Number(b.timestamp || 0) - Number(a.timestamp || 0));
+
+  // 3. ຄິດໄລ່ທິດທາງ (+ / -) ແລະ ປ້າຍບອກຕໍ່ລາຍການ
+  return filtered.map(tx => {
+    const fromId = String(tx.fromAccountId || '').trim();
+    const toId = String(tx.toAccountId || '').trim();
+    const isSelfTransfer = ownedSet.has(fromId) && ownedSet.has(toId);
+
+    // ຖ້າເບິ່ງສະເພາະບັນຊີທີ່ເລືອກ: ຖ້າບັນຊີທີ່ເລືອກເປັນຜູ້ຮັບ (toId === activeId) ໃຫ້ເປັນເງິນເຂົ້າ (+)
+    const isIncoming = activeId
+      ? (toId === activeId && fromId !== activeId)
+      : ownedSet.has(toId) && !ownedSet.has(fromId);
+
+    const sign = isIncoming ? '+' : '-';
+    const badgeText = isSelfTransfer
+      ? 'ໂອນລະຫວ່າງບັນຊີຕົນເອງ'
+      : (isIncoming ? 'ເງິນເຂົ້າ' : 'ເງິນອອກ');
+
+    return {
+      ...tx,
+      fromId,
+      toId,
+      sign,
+      isIncoming,
+      isSelfTransfer,
+      badgeText
+    };
+  });
+}
     </script>
 </body>
 </html>
