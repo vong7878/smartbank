@@ -155,7 +155,6 @@
         const CREDS_KEY = 'lao_smart_bank_customer_creds_v1';
         const SESSION_KEY = 'lao_smart_bank_customer_session_v1';
         const BANK_ROOM_STORAGE_KEY = 'lao_smart_bank_active_room_v1';
-        // ປ່ຽນເປັນ 'lao_smart_bank.html' (ຫຼື path ຂອງທ່ານ) ຖ້າຕ້ອງການໃຫ້ເດ້ງໄປໜ້າຫ້ອງ lao_smart_bank.html ຫຼັງຈາກເຂົ້າສູ່ລະບົບ/ລົງທະບຽນສຳເລັດ
         const REDIRECT_AFTER_LOGIN_URL = 'lao_smart_bank.html';
 
         const tabLogin = document.getElementById('tabLogin');
@@ -167,13 +166,20 @@
         const headerRoomBadge = document.getElementById('headerRoomBadge');
 
         function normalizeRoom(val) {
-            return String(val || 'MAIN').trim().toUpperCase() || 'MAIN';
+            let s = String(val || 'MAIN').trim().toUpperCase();
+            if (!s) return 'MAIN';
+            if (s.length > 4 && s.length % 2 === 0) {
+                const half = s.slice(0, s.length / 2);
+                if (half + half === s) s = half;
+            }
+            const clean = s.replace(/[^A-Z0-9_-]/g, '');
+            return clean || 'MAIN';
         }
 
         function syncRoomInputs(roomValue) {
             const r = normalizeRoom(roomValue);
-            if (loginRoomInput) loginRoomInput.value = r;
-            if (regRoomInput) regRoomInput.value = r;
+            if (loginRoomInput && loginRoomInput.value !== r) loginRoomInput.value = r;
+            if (regRoomInput && regRoomInput.value !== r) regRoomInput.value = r;
             if (headerRoomBadge) headerRoomBadge.textContent = r;
             try { localStorage.setItem(BANK_ROOM_STORAGE_KEY, r); } catch (e) {}
         }
@@ -261,34 +267,16 @@
         }
 
         async function registerAccountViaGas(payload) {
-            const actionsToTry = ['register_account', 'registerAccount', 'createAccount', 'upsertAccount'];
-            let lastErr = 'ບໍ່ສາມາດບັນທຶກບັນຊີໄດ້';
-
-            for (const act of actionsToTry) {
-                try {
-                    const res = await fetch(GAS_URL, {
-                        method: 'POST',
-                        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-                        body: JSON.stringify(Object.assign({}, payload, { action: act }))
-                    });
-                    const data = await res.json();
-                    if (data && data.ok) {
-                        return data;
-                    }
-                    const msg = String((data && (data.error || data.message)) || '');
-                    lastErr = msg || lastErr;
-                    if (!/unknown post action/i.test(msg)) {
-                        throw new Error(lastErr);
-                    }
-                } catch (err) {
-                    const msg = String((err && err.message) || '');
-                    lastErr = msg || lastErr;
-                    if (!/unknown post action/i.test(msg)) {
-                        throw err;
-                    }
-                }
+            const res = await fetch(GAS_URL, {
+                method: 'POST',
+                headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                body: JSON.stringify(Object.assign({}, payload, { action: 'register_account' }))
+            });
+            const data = await res.json();
+            if (!data || !data.ok) {
+                throw new Error((data && (data.error || data.message)) || 'ບໍ່ສາມາດບັນທຶກບັນຊີໄດ້');
             }
-            throw new Error(lastErr);
+            return data;
         }
 
         // ຈັດການເຂົ້າສູ່ລະບົບ
