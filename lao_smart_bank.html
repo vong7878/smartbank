@@ -454,9 +454,9 @@
                     <div class="p-4 rounded-2xl bg-slate-950/85 border border-purple-500/30 space-y-2.5">
                         <div class="flex items-center justify-between text-xs font-bold">
                             <span class="text-purple-200">🎚️ ວົງເງິນໂອນ/ໃຊ້ຈ່າຍສູງສຸດຕໍ່ມື້</span>
-                            <span id="dailyLimitSliderLabel" class="text-sm font-extrabold text-cyan-300">0 ₭</span>
+                            <span id="dailyLimitSliderLabel" class="text-sm font-extrabold text-cyan-300">23,000,000 ₭</span>
                         </div>
-                        <input id="dailyLimitSlider" type="range" min="100" max="5000" step="50" value="1000" class="w-full accent-cyan-400">
+                        <input id="dailyLimitSlider" type="range" min="100000" max="100000000" step="100000" value="23000000" class="w-full accent-cyan-400">
                         <div class="flex justify-between text-[10px] text-slate-400">
                             <span>ຕ່ຳສຸດ: <span id="limitMinHint"></span></span>
                             <span>ສູງສຸດ: <span id="limitMaxHint"></span></span>
@@ -600,10 +600,10 @@
             document.body.removeChild(ta);
         }
 
-        const BANK_STORAGE_KEY = 'lao_smart_bank_standalone_v1';
+        const BANK_STORAGE_KEY = 'lao_smart_bank_standalone_v2';
         const AUTH_SESSION_KEY = 'lao_smart_bank_customer_session_v1';
         const AUTH_ROOM_KEY = 'lao_smart_bank_active_room_v1';
-        const RATES_PER_USD = { USD: 1, LAK: 22300, VND: 25700 };
+        const RATES_PER_USD = { USD: 1, LAK: 23000, VND: 25700 };
         const CURRENCY_INFO = {
             LAK: { symbol: '₭', code: 'LAK' },
             USD: { symbol: '$', code: 'USD' },
@@ -651,7 +651,7 @@
                 currency: 'LAK',
                 activeSection: 'overview',
                 selectedAccountId: primaryAccNum,
-                dailyLimitUsd: 1000,
+                dailyLimitUsd: 1000, // = 23,000,000 ₭ ເມື່ອ RATE = 23,000
                 dailyUsedUsd: 0,
                 dailyUsageDate: today,
                 cardSettings: {
@@ -1428,10 +1428,17 @@
                 : 'btn-press px-3.5 py-1.5 rounded-xl bg-slate-700 text-slate-300 font-extrabold text-xs';
 
             const slider = document.getElementById('dailyLimitSlider');
-            slider.value = Math.min(5000, Math.max(100, Math.round(bankState.dailyLimitUsd)));
+            const minLak = 100000;
+            const maxLak = 100000000;
+            const stepLak = 100000;
+            const curLak = Math.min(maxLak, Math.max(minLak, Math.round(convertFromUsd(bankState.dailyLimitUsd, 'LAK'))));
+            slider.min = String(minLak);
+            slider.max = String(maxLak);
+            slider.step = String(stepLak);
+            slider.value = String(curLak);
             document.getElementById('dailyLimitSliderLabel').textContent = formatBankAmount(metrics.dailyLimitUsd);
-            document.getElementById('limitMinHint').textContent = formatBankAmount(100);
-            document.getElementById('limitMaxHint').textContent = formatBankAmount(5000);
+            document.getElementById('limitMinHint').textContent = formatBankAmount(convertToUsd(minLak, 'LAK'));
+            document.getElementById('limitMaxHint').textContent = formatBankAmount(convertToUsd(maxLak, 'LAK'));
         }
 
         function renderHistoryRows() {
@@ -1744,7 +1751,8 @@
         });
 
         document.getElementById('dailyLimitSlider').addEventListener('input', (e) => {
-            bankState.dailyLimitUsd = parseFloat(e.target.value) || 1000;
+            const lakVal = parseFloat(e.target.value) || 23000000;
+            bankState.dailyLimitUsd = convertToUsd(lakVal, 'LAK');
             saveBankState();
             renderAllBankUI();
         });
@@ -1833,3 +1841,6 @@
     </script>
 </body>
 </html>
+
+
+เมื่อเปิดใช้งานแล้ว วงเงินโอนต่อวันเริ่มต้นจะแสดงเป็น **23,000,000 ₭** ทันที และสามารถปรับเพิ่ม/ลดได้ในแท็บ **ບັດທະນາຄານ & ຄວາມປອດໄພ** ครับ
