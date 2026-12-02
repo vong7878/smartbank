@@ -93,7 +93,7 @@
                             ໂຄດທະນາຄານແຍກຕ່າງຫາກ
                         </span>
                     </div>
-                    <p class="text-[11px] text-slate-400 hidden sm:block">ທະນາຄານດິຈິຕອນສ່ວນຕົວ • ໂອນເງິນ • ສະແກນ QR • ຄຸ້ມຄອງບັດ &amp; ບັນຊີ</p>
+                    <p id="headerOwnerSubtitle" class="text-[11px] text-slate-400 hidden sm:block">ທະນາຄານດິຈິຕອນສ່ວນຕົວ • ໂອນເງິນ • ສະແກນ QR • ຄຸ້ມຄອງບັດ &amp; ບັນຊີ</p>
                 </div>
             </div>
 
@@ -254,7 +254,7 @@
                         </div>
                         <div>
                             <label for="xferRecipientAcc" class="block text-xs font-bold text-slate-300 mb-1">ເລກບັນຊີຜູ້ຮັບ</label>
-                            <input id="xferRecipientAcc" type="text" required placeholder="ເຊັ່ນ: 010-12-8849201" class="w-full bg-slate-900 border border-slate-700 focus:border-cyan-400 rounded-xl px-3.5 py-2.5 text-xs sm:text-sm font-mono text-cyan-200 placeholder-slate-500 focus:outline-none">
+                            <input id="xferRecipientAcc" type="text" required placeholder="ເຊັ່ນ: 101681688" class="w-full bg-slate-900 border border-slate-700 focus:border-cyan-400 rounded-xl px-3.5 py-2.5 text-xs sm:text-sm font-mono text-cyan-200 placeholder-slate-500 focus:outline-none">
                         </div>
                     </div>
 
@@ -416,7 +416,7 @@
                     <div class="flex items-end justify-between text-xs">
                         <div>
                             <div class="text-[10px] text-slate-300/75 uppercase">ຊື່ເຈົ້າຂອງບັດ</div>
-                            <div id="cardHolderDisplay" class="font-extrabold text-sm tracking-wide">SOULISAK PHOMMACHANH</div>
+                            <div id="cardHolderDisplay" class="font-extrabold text-sm tracking-wide">Vongvilay SAISATHONE</div>
                         </div>
                         <div class="text-right">
                             <div class="text-[10px] text-slate-300/75">ໝົດອາຍຸ / CVV</div>
@@ -470,7 +470,7 @@
             <div class="flex flex-wrap items-center justify-between gap-3">
                 <div>
                     <h2 class="text-base sm:text-lg font-extrabold text-cyan-300">📜 ປະຫວັດທຸລະກຳທັງໝົດ (Transaction History)</h2>
-                    <p class="text-xs text-slate-400">ຄົ້ນຫາ ແລະ ກັ່ນຕອງລາຍການເງິນເຂົ້າ, ເງິນອອກ, ໂອນເງິນ ແລະ ຈ່າຍ QR</p>
+                    <p id="historyScopeSubtitle" class="text-xs text-slate-400">ສະແດງປະຫວັດສະເພາະບັນຊີຂອງທ່ານ • ກັ່ນຕອງເງິນເຂົ້າ, ເງິນອອກ, ໂອນເງິນ ແລະ ຈ່າຍ QR</p>
                 </div>
                 <button type="button" id="btnResetBankDemo" class="btn-press px-3.5 py-2 rounded-xl bg-amber-500/20 hover:bg-amber-500/35 border border-amber-400/50 text-xs font-extrabold text-amber-200">
                     🔄 ຣີເຊັດຂໍ້ມູນຕົວຢ່າງ
@@ -484,7 +484,7 @@
                     <button type="button" data-hfilter="transfer" class="hfilter-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-800 text-slate-300 hover:text-white whitespace-nowrap">ໂອນເງິນ</button>
                     <button type="button" data-hfilter="qr" class="hfilter-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-800 text-slate-300 hover:text-white whitespace-nowrap">ຈ່າຍ QR</button>
                 </div>
-                <input id="historySearchInput" type="text" placeholder="🔍 ຄົ້ນຫາຊື່ລາຍການ, ໝວດ ຫຼື ບັນທຶກ..." class="sm:w-72 bg-slate-900 border border-slate-700 focus:border-cyan-400 rounded-xl px-3.5 py-2 text-xs text-white placeholder-slate-500 focus:outline-none">
+                <input id="historySearchInput" type="text" placeholder="🔍 ຄົ້ນຫາຊື່ລາຍການ, ໝວດ, ເລກບັນຊີ ຫຼື ບັນທຶກ..." class="sm:w-72 bg-slate-900 border border-slate-700 focus:border-cyan-400 rounded-xl px-3.5 py-2 text-xs text-white placeholder-slate-500 focus:outline-none">
             </div>
             <div id="historyRowsContainer" class="space-y-2.5 max-h-[520px] overflow-y-auto pr-1"></div>
         </section>
@@ -601,12 +601,27 @@
         }
 
         const BANK_STORAGE_KEY = 'lao_smart_bank_standalone_v1';
-        const RATES_PER_USD = { USD: 1, LAK: 22000, VND: 25400 };
+        const AUTH_SESSION_KEY = 'lao_smart_bank_customer_session_v1';
+        const AUTH_ROOM_KEY = 'lao_smart_bank_active_room_v1';
+        const RATES_PER_USD = { USD: 1, LAK: 22300, VND: 25700 };
         const CURRENCY_INFO = {
             LAK: { symbol: '₭', code: 'LAK' },
             USD: { symbol: '$', code: 'USD' },
             VND: { symbol: '₫', code: 'VND' }
         };
+
+        function normalizeOwnerName(name) {
+            return String(name || '').trim().toLowerCase().replace(/\s+/g, ' ');
+        }
+
+        function getActiveCustomerSession() {
+            try {
+                const raw = sessionStorage.getItem(AUTH_SESSION_KEY) || localStorage.getItem(AUTH_SESSION_KEY);
+                return raw ? JSON.parse(raw) : null;
+            } catch (e) {
+                return null;
+            }
+        }
 
         function getTodayStr() {
             const d = new Date();
@@ -626,15 +641,21 @@
         function createInitialBankState() {
             const today = getTodayStr();
             const nowTime = getNowTimeStr();
+            const sess = getActiveCustomerSession();
+            const ownerLabel = (sess && sess.customerName) ? String(sess.customerName).trim() : 'Vongvilay SAISATHONE';
+            const primaryAccNum = (sess && sess.accountId) ? String(sess.accountId).trim() : '99922256';
+            const secondaryAccNum = primaryAccNum === '101681688' ? '99922256' : '101681688';
+
             return {
+                ownerName: ownerLabel,
                 currency: 'LAK',
                 activeSection: 'overview',
-                selectedAccountId: 'acc_checking',
+                selectedAccountId: primaryAccNum,
                 dailyLimitUsd: 1000,
-                dailyUsedUsd: 125,
+                dailyUsedUsd: 0,
                 dailyUsageDate: today,
                 cardSettings: {
-                    holder: 'SOULISAK PHOMMACHANH',
+                    holder: ownerLabel,
                     maskedNumber: '4532 •••• •••• 8894',
                     fullNumber: '4532 8819 0421 8894',
                     expiryCvv: '12/29 • 742',
@@ -645,21 +666,29 @@
                     alertsEnabled: true
                 },
                 accounts: [
-                    { id: 'acc_checking', name: 'ບັນຊີເງິນຝາກປະຈຳ', subLabel: 'Checking Account', accNumber: '010-12-4589201', balanceUsd: 2450, frozen: false, accent: 'cyan' },
-                    { id: 'acc_savings', name: 'ບັນຊີເງິນຝາກອອມຊັບ', subLabel: 'Savings Account', accNumber: '010-28-9011456', balanceUsd: 5200, frozen: false, accent: 'emerald' },
-                    { id: 'acc_card', name: 'ບັນຊີບັດເດບິດ', subLabel: 'Card Vault', accNumber: '010-88-3340912', balanceUsd: 890, frozen: false, accent: 'purple' }
+                    { id: primaryAccNum, name: ownerLabel, subLabel: 'Primary Account', accNumber: primaryAccNum, balanceUsd: 0, frozen: false, accent: 'cyan' },
+                    { id: secondaryAccNum, name: ownerLabel, subLabel: 'Secondary Account', accNumber: secondaryAccNum, balanceUsd: 0, frozen: false, accent: 'emerald' }
                 ],
                 recipients: [
                     { id: 'rec_1', name: 'ສົມໃຈ ວົງສະຫວັນ', accNumber: '010-12-7738190', tag: 'ໝູ່ / ເພື່ອນຮ່ວມງານ' },
-                    { id: 'rec_2', name: 'ຄຳພັນ ໄຊຍະສິດ', accNumber: '020-15-6620118', tag: 'ຄອບຄົວ' },
-                    { id: 'rec_3', name: 'ນາງ ວິໄລພອນ ແກ້ວມະນີ', accNumber: '030-19-5541902', tag: 'ຄ່າຫໍພັກ / ບໍລິການ' }
+                    { id: 'rec_2', name: 'ຄຳພັນ ໄຊຍະສິດ', accNumber: '020-15-6620118', tag: 'ຄອບຄົວ' }
                 ],
                 transactions: [
-                    { id: 'tx_101', kind: 'in', title: 'ເງິນເດືອນເຂົ້າບັນຊີ', category: 'ລາຍຮັບ/ເງິນເດືອນ', accountName: 'ບັນຊີເງິນຝາກປະຈຳ', amountUsd: 1650, note: 'ເງິນເດືອນປະຈຳເດືອນ', date: today, time: '08:30', status: 'ສຳເລັດ' },
-                    { id: 'tx_102', kind: 'transfer', title: 'ໂອນໃຫ້ ສົມໃຈ ວົງສະຫວັນ', category: 'ໂອນໃຫ້ໝູ່/ຄອບຄົວ', accountName: 'ບັນຊີເງິນຝາກປະຈຳ', amountUsd: 85, note: 'ແບ່ງຄ່າອາຫານ ແລະ ກາເຟ', date: today, time: '11:20', status: 'ສຳເລັດ' },
-                    { id: 'tx_103', kind: 'qr', title: 'ຈ່າຍ QR: ຄ່າໄຟຟ້າ (EDL Bill)', category: 'ຄ່າຫໍພັກ/ທີ່ຢູ່', accountName: 'ບັນຊີບັດເດບິດ', amountUsd: 40, note: 'ຊຳລະບິນຄ່າໄຟຟ້າຜ່ານ QR', date: today, time: nowTime, status: 'ສຳເລັດ' },
-                    { id: 'tx_104', kind: 'out', title: 'ຄ່າເດີນທາງປະຈຳອາທິດ', category: 'ຄ່າເດີນທາງ', accountName: 'ບັນຊີບັດເດບິດ', amountUsd: 55, note: 'ຄ່ານ້ຳມັນ ແລະ ການເດີນທາງ', date: shiftDayIso(-2), time: '16:10', status: 'ສຳເລັດ' },
-                    { id: 'tx_105', kind: 'in', title: 'ຮັບເງິນໂອນຈາກລູກຄ້າ', category: 'ລາຍຮັບ/ເງິນເດືອນ', accountName: 'ບັນຊີເງິນຝາກອອມຊັບ', amountUsd: 320, note: 'ຄ່າບໍລິການອອກແບບ', date: shiftDayIso(-4), time: '14:05', status: 'ສຳເລັດ' }
+                    {
+                        id: 'tx_demo_1',
+                        kind: 'in',
+                        fromAccountId: 'EXTERNAL',
+                        toAccountId: primaryAccNum,
+                        timestamp: Date.now() - 3600000,
+                        title: `ຮັບເງິນເຂົ້າບັນຊີ ${primaryAccNum}`,
+                        category: 'ລາຍຮັບ/ເງິນເດືອນ',
+                        accountName: primaryAccNum,
+                        amountUsd: 100,
+                        note: 'ຍອດຕົວຢ່າງເລີ່ມຕົ້ນ',
+                        date: today,
+                        time: nowTime,
+                        status: 'ສຳເລັດ'
+                    }
                 ]
             };
         }
@@ -668,6 +697,12 @@
 
         const DEFAULT_GAS_URL = 'https://script.google.com/macros/s/AKfycbwr8hX_Oihm8QJcoUOU3-bNfzpS0vkoE54ZnK_xfsddCh2fSFzwQ6TbhL5vlaprl5lR/exec';
         const DEFAULT_ROOM = 'MAIN';
+
+        function getActiveRoomCode() {
+            const sess = getActiveCustomerSession();
+            const rawRoom = (sess && sess.room) || localStorage.getItem(AUTH_ROOM_KEY) || bankState.roomCode || DEFAULT_ROOM;
+            return String(rawRoom).trim().toUpperCase().replace(/[^A-Z0-9_-]/g, '') || DEFAULT_ROOM;
+        }
 
         function getBankDeviceId() {
             let did = localStorage.getItem('lao_smart_bank_device_id');
@@ -685,7 +720,7 @@
                 method: 'POST',
                 headers: { 'Content-Type': 'text/plain;charset=utf-8' },
                 body: JSON.stringify({
-                    room: (bankState.roomCode || DEFAULT_ROOM).toUpperCase(),
+                    room: getActiveRoomCode(),
                     deviceId: getBankDeviceId(),
                     deviceLabel: 'Lao Smart Bank Web',
                     ...payload
@@ -697,100 +732,161 @@
         }
 
         async function syncBankWithAppsScript(silent = true) {
+            const sess = getActiveCustomerSession();
             const url = (bankState.gasUrl || DEFAULT_GAS_URL).trim();
-            const room = (bankState.roomCode || DEFAULT_ROOM).toUpperCase();
+            const room = getActiveRoomCode();
             if (!url) return;
+
+            const ownerRaw = (sess && sess.customerName) ? String(sess.customerName).trim() : String(bankState.ownerName || '').trim();
+            const ownerFilter = normalizeOwnerName(ownerRaw);
+            const preferredAccId = (sess && sess.accountId) ? String(sess.accountId).trim() : '';
+
             try {
-                const res = await fetch(`${url}?action=state&room=${encodeURIComponent(room)}&_t=${Date.now()}`);
+                const ownerParam = ownerRaw ? `&ownerName=${encodeURIComponent(ownerRaw)}` : '';
+                const res = await fetch(`${url}?action=state&room=${encodeURIComponent(room)}${ownerParam}&since=0&_t=${Date.now()}`);
                 const data = await res.json();
-                if (!data.ok) return;
+                if (!data || !data.ok) return;
 
                 if (data.rates && Number(data.rates.LAK) > 0) {
                     RATES_PER_USD.LAK = Number(data.rates.LAK);
                     if (Number(data.rates.VND) > 0) RATES_PER_USD.VND = Number(data.rates.LAK) / Number(data.rates.VND);
                 }
 
-                if (Array.isArray(data.accounts) && data.accounts.length > 0) {
+                const rawAccounts = Array.isArray(data.accounts) ? data.accounts : [];
+                const ownedAccounts = ownerFilter
+                    ? rawAccounts.filter(a => normalizeOwnerName(a.ownerName) === ownerFilter)
+                    : rawAccounts;
+
+                if (ownedAccounts.length > 0) {
                     const accents = ['cyan', 'emerald', 'purple'];
-                    bankState.accounts = data.accounts.map((a, idx) => {
+                    bankState.accounts = ownedAccounts.map((a, idx) => {
+                        const accNum = String(a.accountId || '').trim();
                         const accCurr = String(a.currency || 'LAK').toUpperCase();
                         const balUsd = (Number(a.balance) || 0) / (RATES_PER_USD[accCurr] || 1);
                         return {
-                            id: a.accountId,
-                            name: a.ownerName || a.accountId,
+                            id: accNum,
+                            name: String(a.ownerName || accNum).trim(),
                             subLabel: `${accCurr} • ${a.room || room}`,
-                            accNumber: a.accountId,
+                            accNumber: accNum,
                             balanceUsd: balUsd,
                             frozen: String(a.status || '').toUpperCase() === 'FROZEN',
                             accent: accents[idx % accents.length]
                         };
                     });
-                    if (!bankState.accounts.some(x => x.id === bankState.selectedAccountId)) {
-                        bankState.selectedAccountId = bankState.accounts[0].id;
+
+                    const hasCurrentSel = bankState.accounts.some(x => String(x.id).trim() === String(bankState.selectedAccountId).trim());
+                    if (!hasCurrentSel) {
+                        const matchedSessionAcc = bankState.accounts.find(x => String(x.accNumber).trim() === preferredAccId);
+                        bankState.selectedAccountId = matchedSessionAcc ? matchedSessionAcc.id : bankState.accounts[0].id;
                     }
+                } else if (ownerFilter) {
+                    const newAccId = preferredAccId || ('ACC-' + Date.now().toString().slice(-6));
+                    bankState.accounts = [{
+                        id: newAccId,
+                        name: ownerRaw,
+                        subLabel: `LAK • ${room}`,
+                        accNumber: newAccId,
+                        balanceUsd: 0,
+                        frozen: false,
+                        accent: 'cyan'
+                    }];
+                    bankState.selectedAccountId = newAccId;
                 }
+
+                if (ownerRaw) {
+                    bankState.ownerName = ownerRaw;
+                    bankState.cardSettings.holder = ownerRaw;
+                }
+
+                const ownedAccIdSet = new Set(
+                    bankState.accounts.map(a => String(a.accNumber || a.id).trim()).filter(Boolean)
+                );
 
                 const seenTx = new Set();
                 const cloudTx = [];
-                (data.approvals || []).forEach(req => {
-                    if (!req.reqId || seenTx.has(req.reqId)) return;
-                    seenTx.add(req.reqId);
-                    const c = String(req.currency || 'LAK').toUpperCase();
-                    cloudTx.push({
-                        id: req.reqId,
-                        kind: 'transfer',
-                        title: `ໂອນ: ${req.fromAccountId} ➔ ${req.toAccountId}`,
-                        category: 'ໂອນໃຫ້ໝູ່/ຄອບຄົວ',
-                        accountName: req.fromAccountId,
-                        amountUsd: (Number(req.amount) || 0) / (RATES_PER_USD[c] || 1),
-                        note: req.note || '',
-                        date: (req.isoTime || '').slice(0, 10) || getTodayStr(),
-                        time: (req.isoTime || '').slice(11, 16) || getNowTimeStr(),
-                        status: req.status === 'PENDING' ? 'ລໍຖ້າອະນຸມັດ' : (req.status === 'APPROVED' ? 'ສຳເລັດ' : 'ປະຕິເສດ')
-                    });
-                });
-                (data.ledger || []).forEach(tx => {
-                    if (!tx.txId || seenTx.has(tx.txId)) return;
-                    seenTx.add(tx.txId);
-                    const c = String(tx.currency || 'LAK').toUpperCase();
-                    cloudTx.push({
-                        id: tx.txId,
-                        kind: 'transfer',
-                        title: `ໂອນ: ${tx.fromAccountId} ➔ ${tx.toAccountId}`,
-                        category: 'ໂອນໃຫ້ໝູ່/ຄອບຄົວ',
-                        accountName: tx.fromAccountId,
-                        amountUsd: (Number(tx.amount) || 0) / (RATES_PER_USD[c] || 1),
-                        note: tx.note || '',
-                        date: (tx.isoTime || '').slice(0, 10) || getTodayStr(),
-                        time: (tx.isoTime || '').slice(11, 16) || getNowTimeStr(),
-                        status: tx.status === 'COMPLETED' ? 'ສຳເລັດ' : tx.status
-                    });
-                });
 
-                if (cloudTx.length > 0) {
-                    const localOnly = bankState.transactions.filter(t => !seenTx.has(t.id) && String(t.id).startsWith('tx_local_'));
-                    bankState.transactions = [...cloudTx, ...localOnly];
+                const mapCloudEntry = (item, isApprovalItem) => {
+                    const id = String(isApprovalItem ? item.reqId : item.txId || '').trim();
+                    if (!id || seenTx.has(id)) return;
+                    const fromId = String(item.fromAccountId || '').trim();
+                    const toId = String(item.toAccountId || '').trim();
+
+                    if (ownedAccIdSet.size > 0 && !ownedAccIdSet.has(fromId) && !ownedAccIdSet.has(toId)) {
+                        return;
+                    }
+
+                    seenTx.add(id);
+                    const c = String(item.currency || 'LAK').toUpperCase();
+                    const amtUsd = (Number(item.amount) || 0) / (RATES_PER_USD[c] || 1);
+                    const ts = Number(item.timestamp) || Date.parse(item.isoTime || '') || Date.now();
+                    const dt = new Date(ts);
+                    const dateStr = (item.isoTime || '').slice(0, 10) ||
+                        `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, '0')}-${String(dt.getDate()).padStart(2, '0')}`;
+                    const timeStr = (item.isoTime || '').slice(11, 16) ||
+                        dt.toLocaleTimeString('lo-LA', { hour: '2-digit', minute: '2-digit' });
+
+                    let statusText = 'ສຳເລັດ';
+                    if (isApprovalItem) {
+                        statusText = item.status === 'PENDING'
+                            ? 'ລໍຖ້າອະນຸມັດ'
+                            : (item.status === 'APPROVED' ? 'ສຳເລັດ' : 'ປະຕິເສດ');
+                    } else if (item.status && item.status !== 'COMPLETED') {
+                        statusText = item.status;
+                    }
+
+                    cloudTx.push({
+                        id,
+                        kind: 'transfer',
+                        fromAccountId: fromId,
+                        toAccountId: toId,
+                        timestamp: ts,
+                        title: `ໂອນ: ${fromId} ➔ ${toId}`,
+                        category: 'ໂອນໃຫ້ໝູ່/ຄອບຄົວ',
+                        accountName: fromId,
+                        amountUsd: amtUsd,
+                        note: item.note || '',
+                        date: dateStr,
+                        time: timeStr,
+                        status: statusText
+                    });
+                };
+
+                (data.approvals || []).forEach(req => mapCloudEntry(req, true));
+                (data.ledger || []).forEach(tx => mapCloudEntry(tx, false));
+
+                if (cloudTx.length > 0 || ownerFilter) {
+                    const localOnly = bankState.transactions.filter(t => {
+                        if (seenTx.has(t.id) || !String(t.id).startsWith('tx_local_')) return false;
+                        if (!ownedAccIdSet.size) return true;
+                        const f = String(t.fromAccountId || '').trim();
+                        const to = String(t.toAccountId || '').trim();
+                        return ownedAccIdSet.has(f) || ownedAccIdSet.has(to);
+                    });
+                    bankState.transactions = [...cloudTx, ...localOnly]
+                        .sort((a, b) => Number(b.timestamp || 0) - Number(a.timestamp || 0));
                 }
 
                 saveBankState();
                 renderAllBankUI();
-                if (!silent) showBankToast('Đã đồng bộ dữ liệu với Google Sheet / Admin', '☁️');
+                if (!silent) showBankToast('ຊິ້ງຂໍ້ມູນບັນຊີຂອງທ່ານສຳເລັດແລ້ວ', '☁️');
             } catch (e) {
                 console.warn('SmartBank cloud sync:', e);
             }
         }
-
 
         function saveBankState() {
             try { localStorage.setItem(BANK_STORAGE_KEY, JSON.stringify(bankState)); } catch (e) {}
         }
 
         function loadBankState() {
+            const sess = getActiveCustomerSession();
+            const sessOwner = (sess && sess.customerName) ? normalizeOwnerName(sess.customerName) : '';
             try {
                 const raw = localStorage.getItem(BANK_STORAGE_KEY);
                 if (raw) {
                     const parsed = JSON.parse(raw);
-                    if (parsed && Array.isArray(parsed.accounts) && Array.isArray(parsed.transactions)) {
+                    const storedOwner = normalizeOwnerName(parsed && parsed.ownerName);
+                    if (parsed && Array.isArray(parsed.accounts) && Array.isArray(parsed.transactions) && (!sessOwner || !storedOwner || sessOwner === storedOwner)) {
                         bankState = {
                             ...createInitialBankState(),
                             ...parsed,
@@ -876,13 +972,20 @@
         function getBankMetrics() {
             const monthPrefix = getTodayStr().slice(0, 7);
             const totalBalanceUsd = bankState.accounts.reduce((sum, acc) => sum + acc.balanceUsd, 0);
+            const activeAcc = bankState.accounts.find(a => a.id === bankState.selectedAccountId) || bankState.accounts[0];
+            const activeAccNum = activeAcc ? String(activeAcc.accNumber || activeAcc.id).trim() : '';
+
             let monthIncomeUsd = 0;
             let monthExpenseUsd = 0;
             const expenseByCategory = {};
 
             bankState.transactions.forEach(tx => {
                 const inMonth = (tx.date || '').startsWith(monthPrefix);
-                if (tx.kind === 'in') {
+                const fromId = String(tx.fromAccountId || '').trim();
+                const toId = String(tx.toAccountId || '').trim();
+                const isIncoming = tx.kind === 'in' || (activeAccNum && toId === activeAccNum && fromId !== activeAccNum);
+
+                if (isIncoming) {
                     if (inMonth) monthIncomeUsd += tx.amountUsd;
                 } else {
                     if (inMonth) monthExpenseUsd += tx.amountUsd;
@@ -904,12 +1007,18 @@
 
         function build7DayCashflowBuckets() {
             const buckets = [];
+            const activeAcc = bankState.accounts.find(a => a.id === bankState.selectedAccountId) || bankState.accounts[0];
+            const activeAccNum = activeAcc ? String(activeAcc.accNumber || activeAcc.id).trim() : '';
+
             for (let offset = -6; offset <= 0; offset++) {
                 const iso = shiftDayIso(offset);
                 let incUsd = 0, outUsd = 0;
                 bankState.transactions.forEach(tx => {
                     if (tx.date === iso) {
-                        if (tx.kind === 'in') incUsd += tx.amountUsd;
+                        const fromId = String(tx.fromAccountId || '').trim();
+                        const toId = String(tx.toAccountId || '').trim();
+                        const isIncoming = tx.kind === 'in' || (activeAccNum && toId === activeAccNum && fromId !== activeAccNum);
+                        if (isIncoming) incUsd += tx.amountUsd;
                         else outUsd += tx.amountUsd;
                     }
                 });
@@ -1107,6 +1216,11 @@
 
         function renderAllBankUI() {
             const metrics = getBankMetrics();
+            const subEl = document.getElementById('headerOwnerSubtitle');
+            if (subEl) {
+                subEl.textContent = `ຜູ້ໃຊ້: ${bankState.ownerName || 'ບັນຊີສ່ວນຕົວ'} • ຫ້ອງ ${getActiveRoomCode()} • ໂອນເງິນ • ສະແກນ QR • ຄຸ້ມຄອງບັດ & ບັນຊີ`;
+            }
+
             document.getElementById('kpiTotalBalance').textContent = formatBankAmount(metrics.totalBalanceUsd);
             document.getElementById('kpiMonthIncome').textContent = formatBankAmount(metrics.monthIncomeUsd);
             document.getElementById('kpiMonthExpense').textContent = formatBankAmount(metrics.monthExpenseUsd);
@@ -1118,7 +1232,7 @@
             const accGrid = document.getElementById('accountsGrid');
             const selectedAcc = bankState.accounts.find(a => a.id === bankState.selectedAccountId) || bankState.accounts[0];
             if (selectedAcc) {
-                document.getElementById('selectedAccountBadge').textContent = `ບັນຊີທີ່ເລືອກ: ${selectedAcc.name}`;
+                document.getElementById('selectedAccountBadge').textContent = `ບັນຊີທີ່ເລືອກ: ${selectedAcc.accNumber} (${selectedAcc.name})`;
             }
 
             accGrid.innerHTML = bankState.accounts.map(acc => {
@@ -1168,7 +1282,7 @@
                     bankState.selectedAccountId = btn.dataset.selectacc;
                     saveBankState();
                     renderAllBankUI();
-                    showBankToast('ປ່ຽນບັນຊີຫຼັກທີ່ເລືອກແລ້ວ', '🏛️');
+                    showBankToast(`ປ່ຽນບັນຊີຫຼັກເປັນ ${btn.dataset.selectacc} ແລ້ວ`, '🏛️');
                 });
             });
             accGrid.querySelectorAll('.freeze-acc-btn').forEach(btn => {
@@ -1178,14 +1292,14 @@
                         acc.frozen = !acc.frozen;
                         saveBankState();
                         bankAudio.playClick();
-                        showBankToast(acc.frozen ? `ລະງັບ ${acc.name} ຊົ່ວຄາວແລ້ວ` : `ປົດລະງັບ ${acc.name} ແລ້ວ`, acc.frozen ? '🔒' : '🔓');
+                        showBankToast(acc.frozen ? `ລະງັບ ${acc.accNumber} ຊົ່ວຄາວແລ້ວ` : `ປົດລະງັບ ${acc.accNumber} ແລ້ວ`, acc.frozen ? '🔒' : '🔓');
                         renderAllBankUI();
                     }
                 });
             });
 
             const accOptionsHtml = bankState.accounts.map(a =>
-                `<option value="${a.id}" ${a.id === bankState.selectedAccountId ? 'selected' : ''}>${a.name} (${formatBankAmount(a.balanceUsd)})${a.frozen ? ' [ລະງັບ]' : ''}</option>`
+                `<option value="${a.id}" ${a.id === bankState.selectedAccountId ? 'selected' : ''}>${a.accNumber} • ${a.name} (${formatBankAmount(a.balanceUsd)})${a.frozen ? ' [ລະງັບ]' : ''}</option>`
             ).join('');
 
             document.getElementById('xferSourceAccount').innerHTML = accOptionsHtml;
@@ -1250,7 +1364,7 @@
             const noteStr = (document.getElementById('qrRecvNote').value || '').trim();
             const amtLabel = !isNaN(amtRaw) && amtRaw > 0 ? formatBankAmount(convertToUsd(amtRaw)) : 'ບໍ່ລະບຸຍອດ';
             const payload = `LAOSMARTQR|ACC:${acc ? acc.accNumber : ''}|AMT:${amtLabel}|NOTE:${noteStr || 'ຮັບເງິນ'}`;
-            document.getElementById('qrRecvCaption').textContent = `${acc ? acc.name : 'ບັນຊີ'} • ${amtLabel}`;
+            document.getElementById('qrRecvCaption').textContent = `${acc ? acc.accNumber : 'ບັນຊີ'} • ${amtLabel}`;
             document.getElementById('qrRecvPayloadText').textContent = payload;
 
             const cells = 21, margin = 14, cellSize = (w - margin * 2) / cells;
@@ -1288,7 +1402,7 @@
         function renderCardAndSecurityUI(metrics) {
             const cs = bankState.cardSettings;
             document.getElementById('virtualCardVisual').classList.toggle('virtual-debit-frozen', !!cs.frozen);
-            document.getElementById('cardHolderDisplay').textContent = cs.holder || 'SOULISAK PHOMMACHANH';
+            document.getElementById('cardHolderDisplay').textContent = cs.holder || bankState.ownerName || 'Vongvilay SAISATHONE';
             document.getElementById('cardNumberDisplay').textContent = cs.unmasked ? cs.fullNumber : cs.maskedNumber;
             document.getElementById('cardMetaDisplay').textContent = cs.unmasked ? cs.expiryCvv : cs.maskedExpiryCvv;
 
@@ -1322,10 +1436,39 @@
 
         function renderHistoryRows() {
             const q = (document.getElementById('historySearchInput').value || '').trim().toLowerCase();
+            const activeAcc = bankState.accounts.find(a => a.id === bankState.selectedAccountId) || bankState.accounts[0];
+            const activeAccNum = activeAcc ? String(activeAcc.accNumber || activeAcc.id).trim() : '';
+            const ownedAccNums = new Set(bankState.accounts.map(a => String(a.accNumber || a.id).trim()).filter(Boolean));
+
+            const scopeSub = document.getElementById('historyScopeSubtitle');
+            if (scopeSub && activeAccNum) {
+                scopeSub.textContent = `ບັນຊີຫຼັກ: ${activeAccNum} (${bankState.ownerName}) • ສະແດງສະເພາະລາຍການຂອງບັນຊີທ່ານ`;
+            }
+
             const list = bankState.transactions.filter(tx => {
-                if (historyFilterKind !== 'all' && tx.kind !== historyFilterKind) return false;
+                const fromId = String(tx.fromAccountId || '').trim();
+                const toId = String(tx.toAccountId || '').trim();
+
+                if ((fromId || toId) && ownedAccNums.size > 0) {
+                    if (!ownedAccNums.has(fromId) && !ownedAccNums.has(toId)) return false;
+                }
+
+                let effectiveKind = tx.kind;
+                if (activeAccNum && (fromId || toId)) {
+                    if (toId === activeAccNum && fromId !== activeAccNum) {
+                        effectiveKind = 'in';
+                    } else if (fromId === activeAccNum) {
+                        effectiveKind = tx.kind === 'qr' ? 'qr' : 'transfer';
+                    }
+                }
+
+                if (historyFilterKind === 'in' && effectiveKind !== 'in') return false;
+                if (historyFilterKind === 'out' && effectiveKind === 'in') return false;
+                if (historyFilterKind === 'transfer' && effectiveKind !== 'transfer') return false;
+                if (historyFilterKind === 'qr' && effectiveKind !== 'qr') return false;
+
                 if (q) {
-                    const hay = `${tx.title} ${tx.category} ${tx.note || ''} ${tx.accountName || ''}`.toLowerCase();
+                    const hay = `${tx.title} ${tx.category} ${tx.note || ''} ${tx.accountName || ''} ${fromId} ${toId}`.toLowerCase();
                     if (!hay.includes(q)) return false;
                 }
                 return true;
@@ -1345,7 +1488,15 @@
             };
 
             container.innerHTML = list.map(tx => {
-                const kb = kindBadgeMap[tx.kind] || kindBadgeMap.out;
+                const fromId = String(tx.fromAccountId || '').trim();
+                const toId = String(tx.toAccountId || '').trim();
+                const isSelf = ownedAccNums.has(fromId) && ownedAccNums.has(toId);
+                let displayKind = tx.kind;
+                if (activeAccNum && (fromId || toId)) {
+                    displayKind = (toId === activeAccNum && fromId !== activeAccNum) ? 'in' : (tx.kind === 'qr' ? 'qr' : 'transfer');
+                }
+                const kb = kindBadgeMap[displayKind] || kindBadgeMap.out;
+
                 return `
                     <div class="flex flex-wrap sm:flex-nowrap items-center justify-between gap-3 p-3.5 rounded-2xl bg-slate-900/85 border border-slate-800 hover:border-slate-700 transition">
                         <div class="flex items-center gap-3 min-w-0">
@@ -1354,6 +1505,7 @@
                                 <div class="flex items-center gap-2 flex-wrap">
                                     <span class="text-xs sm:text-sm font-extrabold text-white truncate">${tx.title}</span>
                                     <span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full ${kb.cls}">${kb.text}</span>
+                                    ${isSelf ? `<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-300">ບັນຊີຕົນເອງ</span>` : ''}
                                     <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-slate-800 text-slate-300">${tx.category}</span>
                                 </div>
                                 <div class="text-[11px] text-slate-400 mt-0.5">
@@ -1398,7 +1550,7 @@
             }
             const amtUsd = convertToUsd(amtRaw);
             if (amtUsd > acc.balanceUsd) {
-                showBankToast(`ຍອດເງິນໃນ ${acc.name} ບໍ່ພຽງພໍ`, '⚠️', true);
+                showBankToast(`ຍອດເງິນໃນ ${acc.accNumber} ບໍ່ພຽງພໍ`, '⚠️', true);
                 return;
             }
             const metrics = getBankMetrics();
@@ -1409,7 +1561,7 @@
 
             pendingTransferPayload = { accId, recName, recAcc, amtUsd, cat, note, saveRec };
             document.getElementById('confirmSummaryBox').innerHTML = `
-                <div class="flex justify-between"><span class="text-slate-400">ບັນຊີຕົ້ນທາງ:</span><span class="font-bold text-white">${acc.name}</span></div>
+                <div class="flex justify-between"><span class="text-slate-400">ບັນຊີຕົ້ນທາງ:</span><span class="font-bold text-white">${acc.accNumber} (${acc.name})</span></div>
                 <div class="flex justify-between"><span class="text-slate-400">ຜູ້ຮັບ:</span><span class="font-bold text-cyan-200">${recName}</span></div>
                 <div class="flex justify-between"><span class="text-slate-400">ເລກບັນຊີປາຍທາງ:</span><span class="font-mono text-white">${recAcc}</span></div>
                 <div class="flex justify-between"><span class="text-slate-400">ໝວດໝູ່:</span><span class="font-bold text-purple-200">${cat}</span></div>
@@ -1427,7 +1579,7 @@
 
         document.getElementById('btnCloseConfirmModal').addEventListener('click', closeTransferModal);
         document.getElementById('btnCancelTransfer').addEventListener('click', closeTransferModal);
-        document.getElementById('btnExecuteTransfer').addEventListener('click', () => {
+        document.getElementById('btnExecuteTransfer').addEventListener('click', async () => {
             if (!pendingTransferPayload) return;
             const p = pendingTransferPayload;
             const acc = bankState.accounts.find(a => a.id === p.accId);
@@ -1437,33 +1589,33 @@
                 return;
             }
             const amtInCurr = convertFromUsd(p.amtUsd);
-            gasPost({
-                action: 'transfer',
-                fromAccountId: acc.accNumber,
-                toAccountId: p.recAcc,
-                amount: amtInCurr,
-                currency: bankState.currency,
-                requireApproval: true,
-                note: p.note || `ໂອນໃຫ້ ${p.recName}`
-            }).then(() => syncBankWithAppsScript(true)).catch(() => {});
-            acc.balanceUsd -= p.amtUsd;
-            bankState.dailyUsedUsd += p.amtUsd;
-            if (p.saveRec && !bankState.recipients.some(r => r.accNumber === p.recAcc)) {
-                bankState.recipients.unshift({ id: 'rec_' + Date.now(), name: p.recName, accNumber: p.recAcc, tag: p.cat });
-            }
-            bankState.transactions.unshift({
-                id: 'tx_' + Date.now(), kind: 'transfer', title: `ໂອນໃຫ້ ${p.recName} (${p.recAcc})`,
-                category: p.cat, accountName: acc.name, amountUsd: p.amtUsd, note: p.note || 'ໂອນເງິນຜ່ານແອັບ',
-                date: getTodayStr(), time: getNowTimeStr(), status: 'ສຳເລັດ'
-            });
-            saveBankState();
+            const txId = 'tx_local_' + Date.now();
             closeTransferModal();
-            document.getElementById('transferForm').reset();
-            bankAudio.playChime();
-            if (bankState.cardSettings.alertsEnabled) {
-                showBankToast(`ໂອນເງິນ ${formatBankAmount(p.amtUsd)} ໃຫ້ ${p.recName} ສຳເລັດແລ້ວ!`, '💸');
+
+            try {
+                await gasPost({
+                    action: 'transfer',
+                    txId,
+                    fromAccountId: acc.accNumber,
+                    toAccountId: p.recAcc,
+                    amount: amtInCurr,
+                    currency: bankState.currency,
+                    requireApproval: false,
+                    note: p.note || `ໂອນໃຫ້ ${p.recName}`
+                });
+                bankState.dailyUsedUsd += p.amtUsd;
+                if (p.saveRec && !bankState.recipients.some(r => r.accNumber === p.recAcc)) {
+                    bankState.recipients.unshift({ id: 'rec_' + Date.now(), name: p.recName, accNumber: p.recAcc, tag: p.cat });
+                }
+                document.getElementById('transferForm').reset();
+                bankAudio.playChime();
+                if (bankState.cardSettings.alertsEnabled) {
+                    showBankToast(`ໂອນເງິນ ${formatBankAmount(p.amtUsd)} ໃຫ້ ${p.recAcc} ສຳເລັດແລ້ວ!`, '💸');
+                }
+                await syncBankWithAppsScript(true);
+            } catch (err) {
+                showBankToast(err.message || 'ໂອນເງິນບໍ່ສຳເລັດ', '⚠️', true);
             }
-            renderAllBankUI();
         });
 
         ['qrRecvAccount', 'qrRecvAmount', 'qrRecvNote'].forEach(id => {
@@ -1479,8 +1631,19 @@
             const note = (document.getElementById('qrRecvNote').value || '').trim() || 'ຮັບເງິນຜ່ານ QR ສ່ວນຕົວ';
             acc.balanceUsd += amtUsd;
             bankState.transactions.unshift({
-                id: 'tx_' + Date.now(), kind: 'in', title: `ຮັບເງິນ QR (${note})`, category: 'ລາຍຮັບ/ເງິນເດືອນ',
-                accountName: acc.name, amountUsd: amtUsd, note, date: getTodayStr(), time: getNowTimeStr(), status: 'ສຳເລັດ'
+                id: 'tx_local_' + Date.now(),
+                kind: 'in',
+                fromAccountId: 'QR_SCAN',
+                toAccountId: acc.accNumber,
+                timestamp: Date.now(),
+                title: `ຮັບເງິນ QR (${note})`,
+                category: 'ລາຍຮັບ/ເງິນເດືອນ',
+                accountName: acc.accNumber,
+                amountUsd: amtUsd,
+                note,
+                date: getTodayStr(),
+                time: getNowTimeStr(),
+                status: 'ສຳເລັດ'
             });
             saveBankState();
             bankAudio.playChime();
@@ -1519,7 +1682,7 @@
             }
             const amtUsd = convertToUsd(amtRaw);
             if (amtUsd > acc.balanceUsd) {
-                showBankToast(`ຍອດເງິນໃນ ${acc.name} ບໍ່ພຽງພໍ`, '⚠️', true);
+                showBankToast(`ຍອດເງິນໃນ ${acc.accNumber} ບໍ່ພຽງພໍ`, '⚠️', true);
                 return;
             }
             const metrics = getBankMetrics();
@@ -1530,9 +1693,19 @@
             acc.balanceUsd -= amtUsd;
             bankState.dailyUsedUsd += amtUsd;
             bankState.transactions.unshift({
-                id: 'tx_' + Date.now(), kind: 'qr', title: `ຈ່າຍ QR: ${merchant}`, category: cat,
-                accountName: acc.name, amountUsd: amtUsd, note: `ສະແກນຈ່າຍ QR • ${merchant}`,
-                date: getTodayStr(), time: getNowTimeStr(), status: 'ສຳເລັດ'
+                id: 'tx_local_' + Date.now(),
+                kind: 'qr',
+                fromAccountId: acc.accNumber,
+                toAccountId: merchant,
+                timestamp: Date.now(),
+                title: `ຈ່າຍ QR: ${merchant}`,
+                category: cat,
+                accountName: acc.accNumber,
+                amountUsd: amtUsd,
+                note: `ສະແກນຈ່າຍ QR • ${merchant}`,
+                date: getTodayStr(),
+                time: getNowTimeStr(),
+                status: 'ສຳເລັດ'
             });
             saveBankState();
             bankAudio.playChime();
@@ -1605,14 +1778,15 @@
 
         document.getElementById('historySearchInput').addEventListener('input', renderHistoryRows);
 
-        document.getElementById('btnResetBankDemo').addEventListener('click', () => {
+        document.getElementById('btnResetBankDemo').addEventListener('click', async () => {
             const keepCurr = bankState.currency;
             bankState = createInitialBankState();
             bankState.currency = keepCurr;
             saveBankState();
             bankAudio.playChime();
-            showBankToast('ຣີເຊັດຂໍ້ມູນຕົວຢ່າງທະນາຄານສຳເລັດແລ້ວ', '🔄');
+            showBankToast('ຣີເຊັດ ແລະ ຊິ້ງຂໍ້ມູນບັນຊີຂອງທ່ານໃໝ່ແລ້ວ', '🔄');
             renderAllBankUI();
+            await syncBankWithAppsScript(true);
         });
 
         document.querySelectorAll('.sec-tab').forEach(btn => {
@@ -1656,55 +1830,7 @@
                 ? initElectricInCurr.toFixed(2)
                 : Math.round(initElectricInCurr);
         });
-        function renderTransactions(txList, activeAccountId, myAccountIds = [], viewMode = 'selected') {
-  const activeId = String(activeAccountId || '').trim();
-  const ownedSet = new Set((myAccountIds || []).map(id => String(id).trim()).filter(Boolean));
-
-  // 1. ກອງຕາມໂໝດ: 'selected' = ສະເພາະບັນຊີທີ່ເລືອກ, 'all_mine' = ທຸກບັນຊີຂອງຂ້ອຍ
-  const filtered = (txList || []).filter(tx => {
-    const fromId = String(tx.fromAccountId || '').trim();
-    const toId = String(tx.toAccountId || '').trim();
-
-    if (viewMode === 'all_mine' && ownedSet.size > 0) {
-      return ownedSet.has(fromId) || ownedSet.has(toId);
-    }
-    if (activeId) {
-      return fromId === activeId || toId === activeId;
-    }
-    return true;
-  });
-
-  // 2. ຈັດລຽງໃໝ່ສຸດຂຶ້ນກ່ອນ
-  filtered.sort((a, b) => Number(b.timestamp || 0) - Number(a.timestamp || 0));
-
-  // 3. ຄິດໄລ່ທິດທາງ (+ / -) ແລະ ປ້າຍບອກຕໍ່ລາຍການ
-  return filtered.map(tx => {
-    const fromId = String(tx.fromAccountId || '').trim();
-    const toId = String(tx.toAccountId || '').trim();
-    const isSelfTransfer = ownedSet.has(fromId) && ownedSet.has(toId);
-
-    // ຖ້າເບິ່ງສະເພາະບັນຊີທີ່ເລືອກ: ຖ້າບັນຊີທີ່ເລືອກເປັນຜູ້ຮັບ (toId === activeId) ໃຫ້ເປັນເງິນເຂົ້າ (+)
-    const isIncoming = activeId
-      ? (toId === activeId && fromId !== activeId)
-      : ownedSet.has(toId) && !ownedSet.has(fromId);
-
-    const sign = isIncoming ? '+' : '-';
-    const badgeText = isSelfTransfer
-      ? 'ໂອນລະຫວ່າງບັນຊີຕົນເອງ'
-      : (isIncoming ? 'ເງິນເຂົ້າ' : 'ເງິນອອກ');
-
-    return {
-      ...tx,
-      fromId,
-      toId,
-      sign,
-      isIncoming,
-      isSelfTransfer,
-      badgeText
-    };
-  });
-}
-   
     </script>
 </body>
 </html>
+ຢ່າລືມອັບເດດໂຄດ Google Apps Script ລຸ້ນທີ່ມີການກອງ `ownerName` ໃນ `doGet` ແລະ Deploy ໃໝ່ (New version) ໄປພ້ອມກັນ ເພື່ອໃຫ້ການແຍກບັນຊີຕາມຊື່ເຈົ້າຂອງເຮັດວຽກໄດ້ຄົບຖ້ວນທັງຝ່າຍ Server ແລະ Client[cite: 1, 5].
