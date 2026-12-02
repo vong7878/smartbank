@@ -1704,53 +1704,7 @@
     };
   });
 }
-          function getLedger(room, sinceMs, filterAccountIds) {
-  const sheet = getSheet(CONFIG.SHEETS.LEDGER);
-  const values = sheet.getDataRange().getValues();
-  const idSet = Array.isArray(filterAccountIds) && filterAccountIds.length > 0
-    ? new Set(filterAccountIds.map(id => String(id).trim()))
-    : null;
-
-  const out = [];
-  for (let r = 1; r < values.length; r++) {
-    const row = values[r];
-    if (!row[0]) continue;
-    if (String(row[1]).trim() !== room) continue;
-
-    const ts = Number(row[2] || 0);
-    if (sinceMs > 0 && ts <= sinceMs) continue;
-
-    const fromAcc = String(row[6] || '').trim();
-    const toAcc = String(row[7] || '').trim();
-
-    if (idSet && !idSet.has(fromAcc) && !idSet.has(toAcc)) {
-      continue;
-    }
-
-    out.push({
-      txId: String(row[0]).trim(),
-      room: String(row[1]).trim(),
-      timestamp: ts,
-      isoTime: String(row[3] || ''),
-      type: String(row[4] || 'TRANSFER'),
-      status: String(row[5] || 'COMPLETED'),
-      fromAccountId: fromAcc,
-      toAccountId: toAcc,
-      amount: roundMoney(Number(row[8] || 0)),
-      currency: String(row[9] || CONFIG.DEFAULT_CURRENCY),
-      debitAmount: roundMoney(Number(row[10] || 0)),
-      debitCurrency: String(row[11] || ''),
-      creditAmount: roundMoney(Number(row[12] || 0)),
-      creditCurrency: String(row[13] || ''),
-      fromBalanceAfter: roundMoney(Number(row[14] || 0)),
-      toBalanceAfter: roundMoney(Number(row[15] || 0)),
-      deviceId: String(row[16] || ''),
-      deviceLabel: String(row[17] || ''),
-      note: String(row[18] || '')
-    });
-  }
-  return out;
-}
+   
     </script>
 </body>
 </html>
