@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="lo">
 <head>
@@ -304,7 +303,9 @@
 
         function saveCred(accountId, pin, ownerName) {
             const all = getSavedCreds();
-            all[accountId.trim().toLowerCase()] = { accountId: accountId.trim(), pin: String(pin), ownerName };
+            const key = String(accountId || '').trim().toLowerCase();
+            if (!key) return;
+            all[key] = { accountId: String(accountId || '').trim(), pin: String(pin), ownerName: String(ownerName || '').trim() };
             try { localStorage.setItem(CREDS_KEY, JSON.stringify(all)); } catch (e) {}
         }
 
@@ -316,16 +317,28 @@
             try { localStorage.setItem(BANK_ROOM_STORAGE_KEY, normalizeRoom(sessionObj.room)); } catch (e) {}
         }
 
-        function buildTargetUrl(room) {
+        function buildTargetUrl(room, accountId) {
             if (!REDIRECT_AFTER_LOGIN_URL) return '';
             try {
                 const u = new URL(REDIRECT_AFTER_LOGIN_URL, window.location.href);
                 u.searchParams.set('room', normalizeRoom(room));
+                if (accountId) u.searchParams.set('accountId', String(accountId).trim());
                 return u.toString();
             } catch (e) {
                 const sep = REDIRECT_AFTER_LOGIN_URL.includes('?') ? '&' : '?';
-                return `${REDIRECT_AFTER_LOGIN_URL}${sep}room=${encodeURIComponent(normalizeRoom(room))}`;
+                const accParam = accountId ? `&accountId=${encodeURIComponent(String(accountId).trim())}` : '';
+                return `${REDIRECT_AFTER_LOGIN_URL}${sep}room=${encodeURIComponent(normalizeRoom(room))}${accParam}`;
             }
+        }
+
+        function findMatchingAccount(accounts, queryText) {
+            const q = String(queryText || '').trim().toLowerCase();
+            if (!q || !Array.isArray(accounts)) return null;
+            return (
+                accounts.find(a => String(a.accountId || '').trim().toLowerCase() === q) ||
+                accounts.find(a => String(a.ownerName || '').trim().toLowerCase() === q) ||
+                null
+            );
         }
 
         async function registerAccountViaGas(payload) {
@@ -362,10 +375,7 @@
                 const data = await res.json();
                 const accounts = (data && Array.isArray(data.accounts)) ? data.accounts : [];
 
-                const foundAcc = accounts.find(a =>
-                    String(a.accountId || '').toLowerCase() === accInput.toLowerCase() ||
-                    String(a.ownerName || '').toLowerCase() === accInput.toLowerCase()
-                );
+                const foundAcc = findMatchingAccount(accounts, accInput);
                 const savedCreds = getSavedCreds();
                 const localEntry = savedCreds[accInput.toLowerCase()];
 
@@ -439,20 +449,17 @@
                 const data = await res.json();
                 const accounts = (data && Array.isArray(data.accounts)) ? data.accounts : [];
 
-                const foundAcc = accounts.find(a =>
-                    String(a.accountId || '').toLowerCase() === accountInput.toLowerCase() ||
-                    String(a.ownerName || '').toLowerCase() === accountInput.toLowerCase()
-                );
-
+                const foundAcc = findMatchingAccount(accounts, accountInput);
                 const savedCreds = getSavedCreds();
-                const localEntry = savedCreds[accountInput.toLowerCase()];
+                const localEntry = savedCreds[accountInput.toLowerCase()] ||
+                    (foundAcc ? savedCreds[String(foundAcc.accountId || '').toLowerCase()] : null);
 
                 if (!foundAcc && !localEntry) {
                     throw new Error('⚠️ ບໍ່ພົບເລກບັນຊີນີ້ໃນຫ້ອງ ' + room + ' ກະລຸນາກວດສອບ ຫຼື ລົງທະບຽນໃໝ່');
                 }
 
                 const validLocalPin = localEntry && localEntry.pin === pinInput;
-                const validDefaultPin = pinInput === '123456' || pinInput === '1234';
+                const validDefaultPin = !localEntry && (pinInput === '123456' || pinInput === '1234');
                 if (!validLocalPin && !validDefaultPin) {
                     throw new Error('⚠️ ລະຫັດ PIN ບໍ່ຖືກຕ້ອງ (PIN ເລີ່ມຕົ້ນ: 123456 ຫຼື ກົດ "🔑 ລືມລະຫັດຜ່ານ?")');
                 }
@@ -463,13 +470,14 @@
 
                 const customerName = foundAcc ? (foundAcc.ownerName || foundAcc.accountId) : localEntry.ownerName;
                 const accountId = foundAcc ? foundAcc.accountId : localEntry.accountId;
+                const currency = foundAcc ? String(foundAcc.currency || 'LAK').toUpperCase() : 'LAK';
 
                 saveCred(accountId, pinInput, customerName);
-                saveSession({ accountId, customerName, room, loginAt: new Date().toISOString() }, remember);
+                saveSession({ accountId, customerName, currency, room, loginAt: new Date().toISOString() }, remember);
 
                 showStatus(statusBox, `✅ ເຂົ້າສູ່ລະບົບຫ້ອງ ${room} ສຳເລັດ! ຍິນດີຕ້ອນຮັບ ${customerName}`, false);
 
-                const targetUrl = buildTargetUrl(room);
+                const targetUrl = buildTargetUrl(room, accountId);
                 if (targetUrl) {
                     setTimeout(() => { window.location.href = targetUrl; }, 800);
                 }
@@ -516,13 +524,13 @@
                 });
 
                 saveCred(accountId, pin, ownerName);
-                saveSession({ accountId, customerName: ownerName, room, loginAt: new Date().toISOString() }, true);
+                saveSession({ accountId, customerName: ownerName, currency, room, loginAt: new Date().toISOString() }, true);
 
                 showStatus(statusBox, `🎉 ລົງທະບຽນບັນຊີ "${ownerName}" (${accountId}) ໃນຫ້ອງ ${room} ສຳເລັດແລ້ວ!`, false);
                 registerForm.reset();
                 syncRoomInputs(room);
 
-                const targetUrl = buildTargetUrl(room);
+                const targetUrl = buildTargetUrl(room, accountId);
                 if (targetUrl) {
                     setTimeout(() => { window.location.href = targetUrl; }, 900);
                 }
@@ -533,7 +541,9 @@
                 btn.textContent = '✓ ຢືນຢັນລົງທະບຽນບັນຊີ';
             }
         });
-      
     </script>
 </body>
 </html>
+
+
+ທ່ານຕ້ອງການໃຫ້ປັບເພີ່ມໃນສ່ວນໃດອີກບໍ່ ເຊັ່ນ: ປຸ່ມອອກຈາກລະບົບ (Logout) ໃນ `lao_smart_bank.html` ຫຼື ການກວດ PIN ໃນ Apps Script?
