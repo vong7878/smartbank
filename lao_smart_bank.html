@@ -58,6 +58,13 @@
         .btn-press:active {
             transform: scale(0.97);
         }
+        @keyframes scanLaserMove {
+            0%, 100% { top: 10%; }
+            50% { top: 86%; }
+        }
+        .scan-laser-line {
+            animation: scanLaserMove 2.2s ease-in-out infinite;
+        }
         ::-webkit-scrollbar {
             width: 6px;
             height: 6px;
@@ -238,7 +245,13 @@
 
         <section id="secTransfer" class="bank-section hidden grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-5">
             <div class="lg:col-span-7 bank-card neon-cyan rounded-3xl p-4 sm:p-6">
-                <h2 class="text-base sm:text-lg font-extrabold text-cyan-300 mb-1">💸 ໂອນເງິນ (Transfer Money)</h2>
+                <div class="flex flex-wrap items-center justify-between gap-2 mb-1">
+                    <h2 class="text-base sm:text-lg font-extrabold text-cyan-300">💸 ໂອນເງິນ (Transfer Money)</h2>
+                    <button type="button" id="btnJumpToQrScanner" class="btn-press px-3 py-1.5 rounded-xl bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-400/50 text-xs font-extrabold text-emerald-300 flex items-center gap-1.5">
+                        <span>📷</span>
+                        <span>ສະແກນ QR ໂອນເງິນ</span>
+                    </button>
+                </div>
                 <p class="text-xs text-slate-400 mb-4">ໂອນເງິນລະຫວ່າງບັນຊີ ຫຼື ໂອນໄປຫາຜູ້ຮັບ ກວດສອບຍອດເງິນ ແລະ ວົງເງິນຕໍ່ມື້ອັດຕະໂນມັດ</p>
 
                 <form id="transferForm" class="space-y-4">
@@ -347,8 +360,51 @@
 
             <div class="lg:col-span-6 bank-card neon-cyan rounded-3xl p-4 sm:p-6 flex flex-col justify-between gap-4">
                 <div>
-                    <h2 class="text-base sm:text-lg font-extrabold text-cyan-300 mb-1">🧾 ສະແກນຈ່າຍ QR ຄ່າບໍລິການ &amp; ຮ້ານຄ້າ</h2>
-                    <p class="text-xs text-slate-400 mb-4">ເລືອກປະເພດ QR ບິນຄ່າບໍລິການ ຫຼື ຮ້ານຄ້າ ເພື່ອຊຳລະເງິນ ແລະ ບັນທຶກລາຍຈ່າຍທັນທີ</p>
+                    <h2 class="text-base sm:text-lg font-extrabold text-cyan-300 mb-1">📷 ກ້ອງສະແກນ QR ເພື່ອໂອນເງິນ &amp; ຈ່າຍບິນ</h2>
+                    <p class="text-xs text-slate-400 mb-3">ເປີດກ້ອງສະແກນ QR ຜູ້ຮັບເພື່ອໂອນເງິນທັນທີ ຫຼື ອັບໂຫຼດຮູບ QR ຈາກເຄື່ອງ</p>
+
+                    <!-- ກ້ອງສະແກນ QR ສົດ (Live Camera Scanner) -->
+                    <div class="bg-slate-950/90 border border-cyan-500/35 rounded-2xl p-3 mb-4 space-y-2.5">
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <span id="qrCameraStatusBadge" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-bold bg-slate-800 text-slate-300">
+                                <span id="qrCamDot" class="w-2 h-2 rounded-full bg-slate-500"></span>
+                                <span id="qrCamStatusText">ກ້ອງຍັງບໍ່ໄດ້ເປີດ</span>
+                            </span>
+                            <div class="flex items-center gap-1.5">
+                                <button type="button" id="btnStartQrCamera" class="btn-press px-3 py-1.5 rounded-xl bg-gradient-to-r from-emerald-400 to-cyan-400 text-slate-950 font-extrabold text-xs">
+                                    📷 ເປີດກ້ອງສະແກນ
+                                </button>
+                                <button type="button" id="btnSwitchQrCamera" class="btn-press hidden px-2.5 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-cyan-200 font-bold text-xs" title="ສະຫຼັບກ້ອງໜ້າ/ຫຼັງ">
+                                    🔄 ສະຫຼັບກ້ອງ
+                                </button>
+                                <button type="button" id="btnStopQrCamera" class="btn-press hidden px-2.5 py-1.5 rounded-xl bg-rose-500/20 hover:bg-rose-500/35 border border-rose-400/50 text-rose-200 font-bold text-xs">
+                                    ⏹ ປິດກ້ອງ
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="relative w-full h-52 sm:h-56 rounded-2xl bg-slate-900 border border-slate-800 overflow-hidden flex items-center justify-center">
+                            <video id="qrCameraVideo" class="w-full h-full object-cover hidden" playsinline muted></video>
+                            <div id="qrCameraPlaceholder" class="text-center px-4 space-y-1.5">
+                                <div class="text-3xl">📸</div>
+                                <div class="text-xs font-bold text-slate-300">ກົດ "ເປີດກ້ອງສະແກນ" ເພື່ອສ່ອງ QR ໂອນເງິນ</div>
+                                <div class="text-[10px] text-slate-500">ຫຼື ເລືອກຮູບ QR ຈາກອຸປະກອນຂອງທ່ານດ້ານລຸ່ມ</div>
+                            </div>
+                            <div id="qrScanOverlay" class="hidden pointer-events-none absolute inset-0 flex items-center justify-center">
+                                <div class="w-40 h-40 border-2 border-cyan-400/90 rounded-2xl relative shadow-[0_0_0_999px_rgba(2,6,23,0.45)]">
+                                    <div class="scan-laser-line absolute left-1.5 right-1.5 h-0.5 bg-gradient-to-r from-transparent via-emerald-400 to-transparent shadow-[0_0_8px_#34d399]"></div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="flex flex-wrap items-center justify-between gap-2 pt-0.5">
+                            <label class="btn-press cursor-pointer px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-xs font-bold text-cyan-200 inline-flex items-center gap-1.5">
+                                <span>🖼️ ອັບໂຫຼດຮູບ QR ເພື່ອໂອນ</span>
+                                <input id="qrImageFileInput" type="file" accept="image/*" class="hidden">
+                            </label>
+                            <span id="qrScanHintText" class="text-[10px] text-slate-400">ສະແກນແລ້ວຈະໄປໜ້າໂອນເງິນອັດຕະໂນມັດ</span>
+                        </div>
+                    </div>
 
                     <div class="mb-3">
                         <label class="block text-xs font-bold text-slate-300 mb-1.5">ເລືອກຕົວຢ່າງ QR ທີ່ສະແກນພົບ:</label>
@@ -932,7 +988,213 @@
         let historyFilterKind = 'all';
         let pendingTransferPayload = null;
 
+        // ຈັດການກ້ອງສະແກນ QR ເພື່ອໂອນເງິນ (QR Camera Scanner)
+        let qrCameraStream = null;
+        let qrScanLoopId = null;
+        let qrFacingMode = 'environment';
+        let qrLastScannedText = '';
+        let qrLastScannedAt = 0;
+
+        function updateQrCameraUi(state, msg) {
+            const dot = document.getElementById('qrCamDot');
+            const statusText = document.getElementById('qrCamStatusText');
+            const video = document.getElementById('qrCameraVideo');
+            const placeholder = document.getElementById('qrCameraPlaceholder');
+            const overlay = document.getElementById('qrScanOverlay');
+            const btnStart = document.getElementById('btnStartQrCamera');
+            const btnSwitch = document.getElementById('btnSwitchQrCamera');
+            const btnStop = document.getElementById('btnStopQrCamera');
+
+            if (state === 'active') {
+                dot.className = 'w-2 h-2 rounded-full bg-emerald-400 animate-ping';
+                statusText.textContent = msg || 'ກຳລັງສະແກນ QR...';
+                video.classList.remove('hidden');
+                placeholder.classList.add('hidden');
+                overlay.classList.remove('hidden');
+                btnStart.classList.add('hidden');
+                btnSwitch.classList.remove('hidden');
+                btnStop.classList.remove('hidden');
+            } else {
+                dot.className = 'w-2 h-2 rounded-full bg-slate-500';
+                statusText.textContent = msg || 'ກ້ອງຍັງບໍ່ໄດ້ເປີດ';
+                video.classList.add('hidden');
+                placeholder.classList.remove('hidden');
+                overlay.classList.add('hidden');
+                btnStart.classList.remove('hidden');
+                btnSwitch.classList.add('hidden');
+                btnStop.classList.add('hidden');
+            }
+        }
+
+        function stopQrCamera() {
+            if (qrScanLoopId) {
+                cancelAnimationFrame(qrScanLoopId);
+                qrScanLoopId = null;
+            }
+            if (qrCameraStream) {
+                qrCameraStream.getTracks().forEach(t => t.stop());
+                qrCameraStream = null;
+            }
+            const video = document.getElementById('qrCameraVideo');
+            if (video) video.srcObject = null;
+            updateQrCameraUi('stopped', 'ປິດກ້ອງແລ້ວ');
+        }
+
+        function parseQrTransferPayload(rawText) {
+            const text = String(rawText || '').trim();
+            const result = { accNumber: '', recipientName: '', amount: '', note: '', raw: text };
+            if (!text) return result;
+
+            // ຮູບແບບ LAOSMARTQR|ACC:...|AMT:...|NOTE:...
+            if (text.toUpperCase().startsWith('LAOSMARTQR|')) {
+                text.split('|').forEach(part => {
+                    const idx = part.indexOf(':');
+                    if (idx === -1) return;
+                    const k = part.slice(0, idx).trim().toUpperCase();
+                    const v = part.slice(idx + 1).trim();
+                    if (k === 'ACC') result.accNumber = v;
+                    else if (k === 'NAME') result.recipientName = v;
+                    else if (k === 'AMT') {
+                        const numMatch = v.replace(/,/g, '').match(/[\d.]+/);
+                        if (numMatch && parseFloat(numMatch[0]) > 0) result.amount = numMatch[0];
+                    } else if (k === 'NOTE' && v && v !== 'ບໍ່ລະບຸຍອດ') {
+                        result.note = v;
+                    }
+                });
+                return result;
+            }
+
+            // ຮູບແບບ JSON ເຊັ່ນ {"acc":"123","name":"...","amount":50000,"note":"..."}
+            if (text.startsWith('{') && text.endsWith('}')) {
+                try {
+                    const obj = JSON.parse(text);
+                    result.accNumber = String(obj.acc || obj.account || obj.accNumber || obj.toAccountId || '').trim();
+                    result.recipientName = String(obj.name || obj.recipientName || obj.owner || '').trim();
+                    if (obj.amount !== undefined && !isNaN(parseFloat(obj.amount)) && parseFloat(obj.amount) > 0) {
+                        result.amount = String(parseFloat(obj.amount));
+                    }
+                    result.note = String(obj.note || obj.memo || '').trim();
+                    return result;
+                } catch (e) {}
+            }
+
+            // ຂໍ້ຄວາມທົ່ວໄປ ຫຼື ເລກບັນຊີໂດຍກົງ
+            const accMatch = text.match(/(?:ACC|ACCOUNT)[:=\s]*([A-Za-z0-9_-]+)/i);
+            const amtMatch = text.match(/(?:AMT|AMOUNT)[:=\s]*([\d.,]+)/i);
+            if (accMatch) result.accNumber = accMatch[1].trim();
+            if (amtMatch) {
+                const cleaned = amtMatch[1].replace(/,/g, '');
+                if (parseFloat(cleaned) > 0) result.amount = cleaned;
+            }
+            if (!result.accNumber) {
+                const digitsOnly = text.match(/[0-9][0-9-]{3,}/);
+                result.accNumber = digitsOnly ? digitsOnly[0] : text.slice(0, 40);
+            }
+            result.note = `ສະແກນ QR: ${text.slice(0, 60)}`;
+            return result;
+        }
+
+        function handleScannedQrForTransfer(rawText) {
+            const cleanText = String(rawText || '').trim();
+            const now = Date.now();
+            if (!cleanText || (cleanText === qrLastScannedText && now - qrLastScannedAt < 2500)) return;
+            qrLastScannedText = cleanText;
+            qrLastScannedAt = now;
+
+            stopQrCamera();
+            bankAudio.playChime();
+
+            const parsed = parseQrTransferPayload(cleanText);
+            if (parsed.accNumber) document.getElementById('xferRecipientAcc').value = parsed.accNumber;
+            if (parsed.recipientName) {
+                document.getElementById('xferRecipientName').value = parsed.recipientName;
+            } else if (!document.getElementById('xferRecipientName').value.trim()) {
+                document.getElementById('xferRecipientName').value = `ຜູ້ຮັບ QR (${parsed.accNumber || 'ບັນຊີ'})`;
+            }
+            if (parsed.amount) document.getElementById('xferAmount').value = parsed.amount;
+            if (parsed.note) document.getElementById('xferNote').value = parsed.note;
+
+            switchBankSection('transfer');
+            showBankToast(`ສະແກນ QR ສຳເລັດ! ຕື່ມຂໍ້ມູນໂອນເງິນໃຫ້ ${parsed.accNumber || 'ຜູ້ຮັບ'} ແລ້ວ`, '📷');
+        }
+
+        async function startQrCamera() {
+            bankAudio.unlock();
+            bankAudio.playClick();
+            if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+                showBankToast('ເບຣົາເຊີນີ້ບໍ່ຮອງຮັບກ້ອງ ກະລຸນາໃຊ້ປຸ່ມ "ອັບໂຫຼດຮູບ QR"', '⚠️', true);
+                return;
+            }
+            stopQrCamera();
+            updateQrCameraUi('active', 'ກຳລັງເປີດກ້ອງ...');
+            try {
+                const stream = await navigator.mediaDevices.getUserMedia({
+                    video: { facingMode: { ideal: qrFacingMode } },
+                    audio: false
+                });
+                qrCameraStream = stream;
+                const video = document.getElementById('qrCameraVideo');
+                video.srcObject = stream;
+                await video.play();
+                updateQrCameraUi('active', 'ກຳລັງສະແກນ QR...');
+
+                const hasDetector = typeof window.BarcodeDetector === 'function';
+                const detector = hasDetector ? new window.BarcodeDetector({ formats: ['qr_code'] }) : null;
+                if (!hasDetector) {
+                    document.getElementById('qrScanHintText').textContent = 'ເບຣົາເຊີນີ້ບໍ່ມີ BarcodeDetector ໃນຕົວ • ແນະນຳໃຊ້ "ອັບໂຫຼດຮູບ QR"';
+                }
+
+                const scanFrame = async () => {
+                    if (!qrCameraStream || video.paused || video.ended) return;
+                    if (detector && video.readyState >= 2) {
+                        try {
+                            const codes = await detector.detect(video);
+                            if (codes && codes.length > 0 && codes[0].rawValue) {
+                                handleScannedQrForTransfer(codes[0].rawValue);
+                                return;
+                            }
+                        } catch (e) {}
+                    }
+                    qrScanLoopId = requestAnimationFrame(scanFrame);
+                };
+                qrScanLoopId = requestAnimationFrame(scanFrame);
+            } catch (err) {
+                stopQrCamera();
+                updateQrCameraUi('stopped', 'ບໍ່ສາມາດເປີດກ້ອງໄດ້');
+                showBankToast('ເປີດກ້ອງບໍ່ໄດ້ ກະລຸນາກວດສອບສິດກ້ອງ ຫຼື ອັບໂຫຼດຮູບ QR', '📷', true);
+            }
+        }
+
+        async function scanUploadedQrImage(file) {
+            if (!file) return;
+            bankAudio.playClick();
+            const img = new Image();
+            const objectUrl = URL.createObjectURL(file);
+            img.onload = async () => {
+                URL.revokeObjectURL(objectUrl);
+                if (typeof window.BarcodeDetector === 'function') {
+                    try {
+                        const detector = new window.BarcodeDetector({ formats: ['qr_code'] });
+                        const codes = await detector.detect(img);
+                        if (codes && codes.length > 0 && codes[0].rawValue) {
+                            handleScannedQrForTransfer(codes[0].rawValue);
+                            return;
+                        }
+                    } catch (e) {}
+                }
+                showBankToast('ບໍ່ພົບລະຫັດ QR ໃນຮູບນີ້ ຫຼື ເບຣົາເຊີບໍ່ຮອງຮັບການອ່ານຮູບ QR', '⚠️', true);
+            };
+            img.onerror = () => {
+                URL.revokeObjectURL(objectUrl);
+                showBankToast('ບໍ່ສາມາດໂຫຼດຮູບພາບໄດ້', '⚠️', true);
+            };
+            img.src = objectUrl;
+        }
+
         function switchBankSection(secName) {
+            if (secName !== 'qr') {
+                stopQrCamera();
+            }
             bankState.activeSection = secName;
             saveBankState();
             document.querySelectorAll('.bank-section').forEach(sec => {
@@ -1538,6 +1800,26 @@
                 `;
             }).join('');
         }
+
+        document.getElementById('btnJumpToQrScanner').addEventListener('click', () => {
+            switchBankSection('qr');
+            startQrCamera();
+        });
+
+        document.getElementById('btnStartQrCamera').addEventListener('click', startQrCamera);
+        document.getElementById('btnStopQrCamera').addEventListener('click', () => {
+            bankAudio.playClick();
+            stopQrCamera();
+        });
+        document.getElementById('btnSwitchQrCamera').addEventListener('click', () => {
+            qrFacingMode = qrFacingMode === 'environment' ? 'user' : 'environment';
+            startQrCamera();
+        });
+        document.getElementById('qrImageFileInput').addEventListener('change', (e) => {
+            const file = e.target.files && e.target.files[0];
+            if (file) scanUploadedQrImage(file);
+            e.target.value = '';
+        });
 
         document.getElementById('transferForm').addEventListener('submit', (e) => {
             e.preventDefault();
