@@ -107,7 +107,7 @@
 
             <div>
                 <label for="regAccount" class="block text-xs font-bold text-slate-300 mb-1">ເລກບັນຊີທີ່ຕ້ອງການ</label>
-                <input id="regAccount" type="text" required placeholder="ເຊັ່ນ: 010-12-9988776" class="w-full bg-slate-900 border border-slate-700 focus:border-emerald-400 rounded-xl px-3.5 py-2.5 text-sm font-mono text-cyan-200 placeholder-slate-500 focus:outline-none">
+                <input id="regAccount" type="text" required placeholder="ເຊັ່ນ: 0108888888" class="w-full bg-slate-900 border border-slate-700 focus:border-emerald-400 rounded-xl px-3.5 py-2.5 text-sm font-mono text-cyan-200 placeholder-slate-500 focus:outline-none">
             </div>
 
             <div class="grid grid-cols-2 gap-2.5">
@@ -260,6 +260,37 @@
             }
         }
 
+        async function registerAccountViaGas(payload) {
+            const actionsToTry = ['register_account', 'registerAccount', 'createAccount', 'upsertAccount'];
+            let lastErr = 'ບໍ່ສາມາດບັນທຶກບັນຊີໄດ້';
+
+            for (const act of actionsToTry) {
+                try {
+                    const res = await fetch(GAS_URL, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                        body: JSON.stringify(Object.assign({}, payload, { action: act }))
+                    });
+                    const data = await res.json();
+                    if (data && data.ok) {
+                        return data;
+                    }
+                    const msg = String((data && (data.error || data.message)) || '');
+                    lastErr = msg || lastErr;
+                    if (!/unknown post action/i.test(msg)) {
+                        throw new Error(lastErr);
+                    }
+                } catch (err) {
+                    const msg = String((err && err.message) || '');
+                    lastErr = msg || lastErr;
+                    if (!/unknown post action/i.test(msg)) {
+                        throw err;
+                    }
+                }
+            }
+            throw new Error(lastErr);
+        }
+
         // ຈັດການເຂົ້າສູ່ລະບົບ
         loginForm.addEventListener('submit', async (e) => {
             e.preventDefault();
@@ -343,23 +374,19 @@
             btn.textContent = '⏳ ກຳລັງລົງທະບຽນບັນຊີ...';
 
             try {
-                const res = await fetch(GAS_URL, {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-                    body: JSON.stringify({
-                        action: 'upsertAccount',
-                        room,
-                        accountId,
-                        ownerName,
-                        email,
-                        phone,
-                        currency,
-                        balance: 0,
-                        status: 'ACTIVE'
-                    })
+                await registerAccountViaGas({
+                    room,
+                    accountId,
+                    ownerName,
+                    email,
+                    phone,
+                    currency,
+                    pin,
+                    balance: 0,
+                    status: 'ACTIVE',
+                    deviceId: 'customer-auth-web',
+                    deviceLabel: 'Customer Auth Web'
                 });
-                const data = await res.json();
-                if (!data.ok) throw new Error(data.error || 'ບໍ່ສາມາດບັນທຶກບັນຊີໄດ້');
 
                 saveCred(accountId, pin, ownerName);
                 saveSession({ accountId, customerName: ownerName, room, loginAt: new Date().toISOString() }, true);
