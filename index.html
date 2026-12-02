@@ -1,9 +1,10 @@
+
 <!DOCTYPE html>
 <html lang="lo">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>ທະນາຄານ (Lao Smart Bank - Standalone)</title>
+    <title>ເຂົ້າສູ່ລະບົບ & ລົງທະບຽນບັນຊີ - Lao Smart Bank</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Lao:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <style>
@@ -17,1644 +18,366 @@
             min-height: 100%;
             background-color: #050915;
             color: #f8fafc;
-            overflow-x: hidden;
         }
         .neon-bank-bg {
             background-image:
-                radial-gradient(circle at 12% 10%, rgba(16, 185, 129, 0.14), transparent 36%),
-                radial-gradient(circle at 88% 12%, rgba(34, 211, 238, 0.15), transparent 38%),
-                radial-gradient(circle at 50% 95%, rgba(168, 85, 247, 0.12), transparent 44%);
+                radial-gradient(circle at 15% 15%, rgba(16, 185, 129, 0.16), transparent 38%),
+                radial-gradient(circle at 85% 15%, rgba(34, 211, 238, 0.16), transparent 40%),
+                radial-gradient(circle at 50% 90%, rgba(168, 85, 247, 0.14), transparent 45%);
         }
         .bank-card {
-            background: rgba(11, 18, 37, 0.88);
-            backdrop-filter: blur(14px);
-            border: 1px solid rgba(56, 189, 248, 0.22);
-            box-shadow: 0 12px 34px rgba(0, 0, 0, 0.55), inset 0 0 0 1px rgba(255, 255, 255, 0.03);
-        }
-        .neon-emerald {
-            border-color: rgba(16, 185, 129, 0.45);
-            box-shadow: 0 0 18px rgba(16, 185, 129, 0.14);
-        }
-        .neon-cyan {
-            border-color: rgba(34, 211, 238, 0.45);
-            box-shadow: 0 0 18px rgba(34, 211, 238, 0.14);
-        }
-        .neon-purple {
-            border-color: rgba(168, 85, 247, 0.45);
-            box-shadow: 0 0 18px rgba(168, 85, 247, 0.14);
-        }
-        .virtual-debit-card {
-            background: linear-gradient(135deg, #0b1936 0%, #16234e 48%, #2a144b 100%);
-            border: 1px solid rgba(34, 211, 238, 0.45);
-            box-shadow: 0 18px 40px rgba(0, 0, 0, 0.65), 0 0 24px rgba(34, 211, 238, 0.16);
-        }
-        .virtual-debit-frozen {
-            filter: grayscale(0.75) brightness(0.78);
-            border-color: rgba(244, 63, 94, 0.6);
+            background: rgba(11, 18, 37, 0.9);
+            backdrop-filter: blur(16px);
+            border: 1px solid rgba(34, 211, 238, 0.35);
+            box-shadow: 0 18px 45px rgba(0, 0, 0, 0.65), 0 0 24px rgba(34, 211, 238, 0.14);
         }
         .btn-press {
-            transition: transform 0.08s ease, filter 0.15s ease, background-color 0.15s ease;
+            transition: transform 0.08s ease, filter 0.15s ease;
         }
         .btn-press:active {
             transform: scale(0.97);
         }
-        ::-webkit-scrollbar {
-            width: 6px;
-            height: 6px;
-        }
-        ::-webkit-scrollbar-track {
-            background: rgba(15, 23, 42, 0.5);
-        }
-        ::-webkit-scrollbar-thumb {
-            background: rgba(56, 189, 248, 0.35);
-            border-radius: 9999px;
-        }
-        ::-webkit-scrollbar-thumb:hover {
-            background: rgba(16, 185, 129, 0.65);
-        }
     </style>
 </head>
-<body class="neon-bank-bg min-h-screen flex flex-col selection:bg-cyan-400 selection:text-slate-950">
+<body class="neon-bank-bg min-h-screen flex items-center justify-center p-4 selection:bg-cyan-400 selection:text-slate-950">
 
-    <!-- ແຖບນຳທາງດ້ານເທິງ (Top Navigation Bar) -->
-    <header class="sticky top-0 z-30 bg-slate-950/90 backdrop-blur-md border-b border-cyan-500/20 px-3 sm:px-6 py-3">
-        <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-2.5">
-            <div class="flex items-center gap-2.5 sm:gap-3">
-                <div class="w-10 h-10 sm:w-11 sm:h-11 rounded-2xl bg-gradient-to-br from-emerald-400 via-cyan-400 to-purple-500 flex items-center justify-center text-xl sm:text-2xl text-slate-950 font-extrabold shadow-lg">
-                    🏦
+    <div class="bank-card rounded-3xl max-w-md w-full p-6 sm:p-7 space-y-5 relative">
+        <!-- ຫົວຂໍ້ & ໂລໂກ້ -->
+        <div class="flex flex-col items-center text-center space-y-2">
+            <div class="w-14 h-14 rounded-2xl bg-gradient-to-br from-emerald-400 via-cyan-400 to-purple-500 flex items-center justify-center text-3xl text-slate-950 font-extrabold shadow-lg">
+                🏦
+            </div>
+            <h1 class="text-xl sm:text-2xl font-extrabold text-transparent bg-clip-text bg-gradient-to-r from-emerald-300 via-cyan-300 to-purple-300">
+                Lao Smart Bank
+            </h1>
+            <p class="text-xs text-slate-400">ເຊື່ອມຕໍ່ Google Apps Script • ຫ້ອງ <span id="headerRoomBadge" class="text-cyan-300 font-mono font-bold">MAIN</span></p>
+        </div>
+
+        <!-- ແຖບສະຫຼັບ: ເຂົ້າສູ່ລະບົບ / ລົງທະບຽນບັນຊີ -->
+        <div class="grid grid-cols-2 gap-1.5 bg-slate-950/90 p-1 rounded-2xl border border-slate-800">
+            <button type="button" id="tabLogin" class="py-2.5 rounded-xl text-xs font-extrabold bg-gradient-to-r from-cyan-400 to-emerald-400 text-slate-950 transition">
+                🔐 ເຂົ້າສູ່ລະບົບ
+            </button>
+            <button type="button" id="tabRegister" class="py-2.5 rounded-xl text-xs font-bold text-slate-400 hover:text-white transition">
+                ✨ ລົງທະບຽນບັນຊີ
+            </button>
+        </div>
+
+        <!-- 1. ຟອມເຂົ້າສູ່ລະບົບ -->
+        <form id="loginForm" class="space-y-3.5">
+            <div>
+                <label for="loginAccount" class="block text-xs font-bold text-slate-300 mb-1">ເລກບັນຊີ ຫຼື ຊື່ຜູ້ໃຊ້</label>
+                <input id="loginAccount" type="text" required placeholder="ເຊັ່ນ: 99922256" class="w-full bg-slate-900 border border-slate-700 focus:border-cyan-400 rounded-xl px-3.5 py-2.5 text-sm font-mono text-white placeholder-slate-500 focus:outline-none">
+            </div>
+
+            <div>
+                <div class="flex items-center justify-between mb-1">
+                    <label for="loginPin" class="block text-xs font-bold text-slate-300">ລະຫັດ PIN / ລະຫັດຜ່ານ</label>
+                    <button type="button" id="toggleLoginPin" class="text-[11px] font-bold text-cyan-300 hover:underline">👁️ ສະແດງ</button>
+                </div>
+                <input id="loginPin" type="password" required placeholder="ປ້ອນລະຫັດ PIN (ຕົວຢ່າງ: 123456)" class="w-full bg-slate-900 border border-slate-700 focus:border-cyan-400 rounded-xl px-3.5 py-2.5 text-sm tracking-widest text-white placeholder-slate-500 focus:outline-none">
+            </div>
+
+            <div class="grid grid-cols-2 gap-2.5">
+                <div>
+                    <label for="loginRoom" class="block text-[11px] font-bold text-slate-400 mb-1">ລະຫັດຫ້ອງ (Room)</label>
+                    <input id="loginRoom" type="text" value="MAIN" class="w-full bg-slate-900/90 border border-slate-700 focus:border-cyan-400 rounded-xl px-3 py-2 text-xs font-mono uppercase text-cyan-200 focus:outline-none">
+                </div>
+                <div class="flex items-end">
+                    <label class="flex items-center gap-2 text-xs text-slate-300 pb-2 cursor-pointer select-none">
+                        <input id="rememberMe" type="checkbox" checked class="w-4 h-4 accent-cyan-400 rounded">
+                        <span>ຈື່ບັນຊີໄວ້</span>
+                    </label>
+                </div>
+            </div>
+
+            <div id="loginStatusBox" class="hidden rounded-xl px-3.5 py-2.5 text-xs font-bold"></div>
+
+            <button type="submit" id="btnLoginSubmit" class="btn-press w-full py-3 rounded-2xl bg-gradient-to-r from-emerald-400 to-cyan-400 hover:brightness-105 text-slate-950 font-extrabold text-sm shadow-lg">
+                ເຂົ້າສູ່ລະບົບ ➤
+            </button>
+        </form>
+
+        <!-- 2. ຟອມລົງທະບຽນບັນຊີໃໝ່ -->
+        <form id="registerForm" class="hidden space-y-3.5">
+            <div>
+                <label for="regName" class="block text-xs font-bold text-slate-300 mb-1">ຊື່ ແລະ ນາມສະກຸນລູກຄ້າ</label>
+                <input id="regName" type="text" required placeholder="ເຊັ່ນ: Vongvilay SAISATHONE" class="w-full bg-slate-900 border border-slate-700 focus:border-emerald-400 rounded-xl px-3.5 py-2.5 text-sm text-white placeholder-slate-500 focus:outline-none">
+            </div>
+
+            <div>
+                <label for="regAccount" class="block text-xs font-bold text-slate-300 mb-1">ເລກບັນຊີທີ່ຕ້ອງການ</label>
+                <input id="regAccount" type="text" required placeholder="ເຊັ່ນ: 010-12-9988776" class="w-full bg-slate-900 border border-slate-700 focus:border-emerald-400 rounded-xl px-3.5 py-2.5 text-sm font-mono text-cyan-200 placeholder-slate-500 focus:outline-none">
+            </div>
+
+            <div class="grid grid-cols-2 gap-2.5">
+                <div>
+                    <label for="regEmail" class="block text-xs font-bold text-slate-300 mb-1">ອີເມວ (Email)</label>
+                    <input id="regEmail" type="email" placeholder="name@example.com" class="w-full bg-slate-900 border border-slate-700 focus:border-emerald-400 rounded-xl px-3 py-2.5 text-xs text-white placeholder-slate-500 focus:outline-none">
                 </div>
                 <div>
-                    <div class="flex items-center gap-2 flex-wrap">
-                        <h1 class="text-base sm:text-xl font-extrabold text-transparent bg-clip-text bg-gradient-to-r from-emerald-300 via-cyan-300 to-purple-300">
-                            ແອັບການທະນາຄານ (Lao Smart Bank)
-                        </h1>
-                        <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] sm:text-[11px] font-bold bg-emerald-500/15 text-emerald-300 border border-emerald-400/35">
-                            <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
-                            ໂຄດທະນາຄານແຍກຕ່າງຫາກ
-                        </span>
-                    </div>
-                    <p class="text-[11px] text-slate-400 hidden sm:block">ທະນາຄານດິຈິຕອນສ່ວນຕົວ • ໂອນເງິນ • ສະແກນ QR • ຄຸ້ມຄອງບັດ &amp; ບັນຊີ</p>
+                    <label for="regPhone" class="block text-xs font-bold text-slate-300 mb-1">ເບີໂທ (Phone)</label>
+                    <input id="regPhone" type="tel" placeholder="020 5555 8888" class="w-full bg-slate-900 border border-slate-700 focus:border-emerald-400 rounded-xl px-3 py-2.5 text-xs text-white placeholder-slate-500 focus:outline-none">
                 </div>
             </div>
 
-            <div class="flex items-center gap-2">
-                <div class="flex items-center bg-slate-900 border border-slate-700/90 rounded-xl p-0.5 text-xs font-extrabold" role="group" aria-label="ສະກຸນເງິນ">
-                    <button type="button" data-currency="LAK" class="curr-switch px-2.5 py-1.5 rounded-lg bg-cyan-400 text-slate-950 transition">LAK ₭</button>
-                    <button type="button" data-currency="USD" class="curr-switch px-2.5 py-1.5 rounded-lg text-slate-300 hover:text-white transition">USD $</button>
-                    <button type="button" data-currency="VND" class="curr-switch px-2.5 py-1.5 rounded-lg text-slate-300 hover:text-white transition">VND ₫</button>
+            <div class="grid grid-cols-2 gap-2.5">
+                <div>
+                    <label for="regCurrency" class="block text-xs font-bold text-slate-300 mb-1">ສະກຸນເງິນຫຼັກ</label>
+                    <select id="regCurrency" class="w-full bg-slate-900 border border-slate-700 focus:border-emerald-400 rounded-xl px-3 py-2.5 text-xs font-bold text-white focus:outline-none">
+                        <option value="LAK">LAK (₭)</option>
+                        <option value="USD">USD ($)</option>
+                        <option value="VND">VND (₫)</option>
+                        <option value="THB">THB (฿)</option>
+                    </select>
                 </div>
-
-                <button type="button" id="btnAudioToggle" class="btn-press px-2.5 sm:px-3 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 text-xs font-bold text-cyan-300 flex items-center gap-1" title="ເປີດ/ປິດສຽງ UI">
-                    <span id="audioIcon">🔊</span>
-                    <span id="audioLabel" class="hidden md:inline">ສຽງ UI</span>
-                </button>
+                <div>
+                    <label for="regPin" class="block text-xs font-bold text-slate-300 mb-1">ຕັ້ງລະຫັດ PIN (4-12 ໂຕ)</label>
+                    <input id="regPin" type="password" minlength="4" maxlength="12" required placeholder="••••••" class="w-full bg-slate-900 border border-slate-700 focus:border-emerald-400 rounded-xl px-3.5 py-2.5 text-sm text-white placeholder-slate-500 focus:outline-none">
+                </div>
             </div>
-        </div>
 
-        <div class="max-w-7xl mx-auto mt-2.5 pt-2 border-t border-slate-800/80 flex items-center gap-1.5 overflow-x-auto pb-0.5" role="tablist" aria-label="ເມນູການທະນາຄານ">
-            <button type="button" data-section="overview" class="sec-tab px-3 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-extrabold bg-gradient-to-r from-cyan-400 to-emerald-400 text-slate-950 shadow whitespace-nowrap transition">
-                📊 ພາບລວມ &amp; ກະແສເງິນ
-            </button>
-            <button type="button" data-section="transfer" class="sec-tab px-3 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-bold text-slate-300 hover:text-white hover:bg-slate-800/90 whitespace-nowrap transition">
-                💸 ໂອນເງິນ
-            </button>
-            <button type="button" data-section="qr" class="sec-tab px-3 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-bold text-slate-300 hover:text-white hover:bg-slate-800/90 whitespace-nowrap transition">
-                📱 ສະແກນ QR / ຮັບເງິນ
-            </button>
-            <button type="button" data-section="cards" class="sec-tab px-3 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-bold text-slate-300 hover:text-white hover:bg-slate-800/90 whitespace-nowrap transition">
-                💳 ບັດທະນາຄານ &amp; ຄວາມປອດໄພ
-            </button>
-            <button type="button" data-section="history" class="sec-tab px-3 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-bold text-slate-300 hover:text-white hover:bg-slate-800/90 whitespace-nowrap transition">
-                📜 ປະຫວັດທຸລະກຳ
-            </button>
-        </div>
-    </header>
+            <div>
+                <label for="regRoom" class="block text-xs font-bold text-slate-300 mb-1">ລະຫັດຫ້ອງ (Room)</label>
+                <input id="regRoom" type="text" value="MAIN" class="w-full bg-slate-900 border border-slate-700 focus:border-emerald-400 rounded-xl px-3.5 py-2 text-xs font-mono uppercase text-cyan-200 focus:outline-none">
+            </div>
 
-    <div id="bankToast" class="hidden fixed bottom-5 right-5 z-50 max-w-sm bg-slate-900/95 border border-cyan-400/60 text-white px-4 py-3 rounded-2xl shadow-2xl flex items-center gap-2.5 text-xs sm:text-sm font-bold">
-        <span id="bankToastIcon">✅</span>
-        <span id="bankToastMsg">ດຳເນີນການສຳເລັດແລ້ວ</span>
+            <div id="registerStatusBox" class="hidden rounded-xl px-3.5 py-2.5 text-xs font-bold"></div>
+
+            <button type="submit" id="btnRegisterSubmit" class="btn-press w-full py-3 rounded-2xl bg-gradient-to-r from-cyan-400 to-purple-400 hover:brightness-105 text-slate-950 font-extrabold text-sm shadow-lg">
+                ✓ ຢືນຢັນລົງທະບຽນບັນຊີ
+            </button>
+        </form>
     </div>
-
-    <div id="transferConfirmModal" class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4">
-        <div class="bank-card rounded-3xl max-w-md w-full p-5 sm:p-6 border border-cyan-400/50 space-y-4">
-            <div class="flex items-center justify-between">
-                <h2 class="text-base sm:text-lg font-extrabold text-cyan-300">🔐 ຢືນຢັນລາຍລະອຽດການໂອນເງິນ</h2>
-                <button type="button" id="btnCloseConfirmModal" class="w-8 h-8 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold">✕</button>
-            </div>
-            <div id="confirmSummaryBox" class="bg-slate-950/90 border border-slate-800 rounded-2xl p-4 space-y-2 text-xs sm:text-sm"></div>
-            <div class="grid grid-cols-2 gap-2.5 pt-1">
-                <button type="button" id="btnCancelTransfer" class="btn-press py-2.5 rounded-2xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold text-xs sm:text-sm">ຍົກເລີກ</button>
-                <button type="button" id="btnExecuteTransfer" class="btn-press py-2.5 rounded-2xl bg-gradient-to-r from-emerald-400 to-cyan-400 hover:brightness-105 text-slate-950 font-extrabold text-xs sm:text-sm shadow-lg">✓ ຢືນຢັນໂອນເງິນ</button>
-            </div>
-        </div>
-    </div>
-
-    <main class="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 py-4 sm:py-6 flex flex-col gap-5">
-        <section id="secOverview" class="bank-section space-y-5">
-            <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3.5 sm:gap-4">
-                <div class="bank-card neon-cyan rounded-3xl p-4 sm:p-5">
-                    <div class="flex items-center justify-between text-xs font-bold text-cyan-300 mb-1.5">
-                        <span>💰 ຍອດເງິນລວມທັງໝົດ</span>
-                        <span class="px-2 py-0.5 rounded-full bg-cyan-500/15 text-[10px]">Total Balance</span>
-                    </div>
-                    <div id="kpiTotalBalance" class="text-xl sm:text-2xl font-extrabold text-white truncate">0 ₭</div>
-                    <p class="text-[11px] text-slate-400 mt-1">ລວມທຸກບັນຊີເງິນຝາກ ແລະ ບັດ</p>
-                </div>
-
-                <div class="bank-card neon-emerald rounded-3xl p-4 sm:p-5">
-                    <div class="flex items-center justify-between text-xs font-bold text-emerald-300 mb-1.5">
-                        <span>📥 ລາຍຮັບເດືອນນີ້</span>
-                        <span class="px-2 py-0.5 rounded-full bg-emerald-500/15 text-[10px]">Income</span>
-                    </div>
-                    <div id="kpiMonthIncome" class="text-xl sm:text-2xl font-extrabold text-emerald-300 truncate">0 ₭</div>
-                    <p class="text-[11px] text-slate-400 mt-1">ເງິນເຂົ້າ ແລະ ລາຍຮັບໃນເດືອນນີ້</p>
-                </div>
-
-                <div class="bank-card rounded-3xl p-4 sm:p-5 border-rose-500/35">
-                    <div class="flex items-center justify-between text-xs font-bold text-rose-300 mb-1.5">
-                        <span>📤 ລາຍຈ່າຍເດືອນນີ້</span>
-                        <span class="px-2 py-0.5 rounded-full bg-rose-500/15 text-[10px]">Expenses</span>
-                    </div>
-                    <div id="kpiMonthExpense" class="text-xl sm:text-2xl font-extrabold text-rose-300 truncate">0 ₭</div>
-                    <p class="text-[11px] text-slate-400 mt-1">ການໂອນອອກ ແລະ ຈ່າຍ QR ໃນເດືອນນີ້</p>
-                </div>
-
-                <div class="bank-card neon-purple rounded-3xl p-4 sm:p-5 flex flex-col justify-between">
-                    <div>
-                        <div class="flex items-center justify-between text-xs font-bold text-purple-300 mb-1">
-                            <span>🛡️ ວົງເງິນໂອນຕໍ່ມື້</span>
-                            <span id="kpiDailyLimitPct" class="text-[11px] font-extrabold text-cyan-300">0%</span>
-                        </div>
-                        <div id="kpiDailyRemaining" class="text-lg sm:text-xl font-extrabold text-white truncate">0 ₭</div>
-                        <p id="kpiDailyUsedText" class="text-[11px] text-slate-400 mt-0.5">ໃຊ້ໄປແລ້ວ: 0 ₭</p>
-                    </div>
-                    <div class="w-full h-2.5 bg-slate-800 rounded-full overflow-hidden mt-2.5 border border-slate-700/70">
-                        <div id="kpiDailyProgressBar" class="h-full bg-gradient-to-r from-cyan-400 via-emerald-400 to-purple-400 transition-all duration-300" style="width: 0%;"></div>
-                    </div>
-                </div>
-            </div>
-
-            <div class="bank-card rounded-3xl p-4 sm:p-5">
-                <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
-                    <div>
-                        <h2 class="text-sm sm:text-base font-extrabold text-cyan-300">🏛️ ບັນຊີທະນາຄານຂອງຂ້ອຍ (Multi-Account)</h2>
-                        <p class="text-[11px] text-slate-400">ກົດເລືອກບັນຊີຫຼັກ, ຄັດລອກເລກບັນຊີ ຫຼື ລະງັບ/ປົດລະງັບບັນຊີຊົ່ວຄາວ</p>
-                    </div>
-                    <span id="selectedAccountBadge" class="text-xs font-bold px-3 py-1 rounded-full bg-cyan-500/15 text-cyan-200 border border-cyan-400/35">
-                        ບັນຊີທີ່ເລືອກ: ບັນຊີເງິນຝາກປະຈຳ
-                    </span>
-                </div>
-                <div id="accountsGrid" class="grid grid-cols-1 md:grid-cols-3 gap-4"></div>
-            </div>
-
-            <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-5">
-                <div class="lg:col-span-7 bank-card rounded-3xl p-4 sm:p-5 flex flex-col">
-                    <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
-                        <div>
-                            <h2 class="text-sm sm:text-base font-extrabold text-emerald-300">📈 ກະແສເງິນສົດ 7 ມື້ຫຼ້າສຸດ (Cashflow)</h2>
-                            <p id="cashflowHoverReadout" class="text-[11px] text-cyan-300">ເລື່ອນເມົາສ໌ ຫຼື ແຕະເທິງກຣາຟເພື່ອເບິ່ງຕົວເລກແຕ່ລະມື້</p>
-                        </div>
-                        <div class="flex items-center gap-3 text-[11px] font-bold">
-                            <span class="flex items-center gap-1 text-emerald-300"><span class="w-2.5 h-2.5 rounded-full bg-emerald-400"></span> ເງິນເຂົ້າ</span>
-                            <span class="flex items-center gap-1 text-rose-300"><span class="w-2.5 h-2.5 rounded-full bg-rose-400"></span> ເງິນອອກ</span>
-                        </div>
-                    </div>
-                    <div class="relative w-full h-56 sm:h-64 rounded-2xl bg-slate-950/80 border border-slate-800/90 overflow-hidden">
-                        <canvas id="cashflow7dCanvas" class="w-full h-full block"></canvas>
-                    </div>
-                </div>
-
-                <div class="lg:col-span-5 bank-card rounded-3xl p-4 sm:p-5 flex flex-col">
-                    <div class="mb-2">
-                        <h2 class="text-sm sm:text-base font-extrabold text-purple-300">🥧 ການແບ່ງສັດສ່ວນລາຍຈ່າຍຕາມໝວດ</h2>
-                        <p id="categoryHoverReadout" class="text-[11px] text-slate-400">ສະຫຼຸບລາຍຈ່າຍຕາມໝວດໝູ່ໃນລະບົບ</p>
-                    </div>
-                    <div class="relative w-full h-56 sm:h-64 rounded-2xl bg-slate-950/80 border border-slate-800/90 overflow-hidden">
-                        <canvas id="categoryBreakdownCanvas" class="w-full h-full block"></canvas>
-                    </div>
-                </div>
-            </div>
-        </section>
-
-        <section id="secTransfer" class="bank-section hidden grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-5">
-            <div class="lg:col-span-7 bank-card neon-cyan rounded-3xl p-4 sm:p-6">
-                <h2 class="text-base sm:text-lg font-extrabold text-cyan-300 mb-1">💸 ໂອນເງິນ (Transfer Money)</h2>
-                <p class="text-xs text-slate-400 mb-4">ໂອນເງິນລະຫວ່າງບັນຊີ ຫຼື ໂອນໄປຫາຜູ້ຮັບ ກວດສອບຍອດເງິນ ແລະ ວົງເງິນຕໍ່ມື້ອັດຕະໂນມັດ</p>
-
-                <form id="transferForm" class="space-y-4">
-                    <div>
-                        <label for="xferSourceAccount" class="block text-xs font-bold text-slate-300 mb-1">1. ເລືອກບັນຊີຕົ້ນທາງ</label>
-                        <select id="xferSourceAccount" class="w-full bg-slate-900 border border-slate-700 focus:border-cyan-400 rounded-xl px-3.5 py-2.5 text-xs sm:text-sm font-bold text-white focus:outline-none"></select>
-                    </div>
-
-                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                        <div>
-                            <label for="xferRecipientName" class="block text-xs font-bold text-slate-300 mb-1">2. ຊື່ຜູ້ຮັບ / ບັນຊີປາຍທາງ</label>
-                            <input id="xferRecipientName" type="text" required placeholder="ເຊັ່ນ: ສົມໃຈ ວົງສະຫວັນ" class="w-full bg-slate-900 border border-slate-700 focus:border-cyan-400 rounded-xl px-3.5 py-2.5 text-xs sm:text-sm text-white placeholder-slate-500 focus:outline-none">
-                        </div>
-                        <div>
-                            <label for="xferRecipientAcc" class="block text-xs font-bold text-slate-300 mb-1">ເລກບັນຊີຜູ້ຮັບ</label>
-                            <input id="xferRecipientAcc" type="text" required placeholder="ເຊັ່ນ: 010-12-8849201" class="w-full bg-slate-900 border border-slate-700 focus:border-cyan-400 rounded-xl px-3.5 py-2.5 text-xs sm:text-sm font-mono text-cyan-200 placeholder-slate-500 focus:outline-none">
-                        </div>
-                    </div>
-
-                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                        <div>
-                            <label for="xferAmount" class="block text-xs font-bold text-slate-300 mb-1">3. ຈຳນວນເງິນ (<span class="curr-code-label">LAK</span>)</label>
-                            <input id="xferAmount" type="number" step="any" min="0.01" required placeholder="0" class="w-full bg-slate-900 border border-slate-700 focus:border-cyan-400 rounded-xl px-3.5 py-2.5 text-xs sm:text-sm font-extrabold text-white placeholder-slate-500 focus:outline-none">
-                        </div>
-                        <div>
-                            <label for="xferCategory" class="block text-xs font-bold text-slate-300 mb-1">4. ໝວດໝູ່ການໂອນ</label>
-                            <select id="xferCategory" class="w-full bg-slate-900 border border-slate-700 focus:border-cyan-400 rounded-xl px-3 py-2.5 text-xs sm:text-sm font-bold text-white focus:outline-none">
-                                <option value="ໂອນໃຫ້ໝູ່/ຄອບຄົວ">👨‍👩‍👧‍👦 ໂອນໃຫ້ໝູ່/ຄອບຄົວ</option>
-                                <option value="ຄ່າອາຫານ">🍜 ຄ່າອາຫານ</option>
-                                <option value="ຄ່າຫໍພັກ/ທີ່ຢູ່">🏠 ຄ່າຫໍພັກ/ທີ່ຢູ່</option>
-                                <option value="ຄ່າເດີນທາງ">🚌 ຄ່າເດີນທາງ</option>
-                                <option value="ການສຶກສາ">📚 ການສຶກສາ</option>
-                                <option value="ອື່ນໆ">📌 ອື່ນໆ</option>
-                            </select>
-                        </div>
-                    </div>
-
-                    <div>
-                        <label for="xferNote" class="block text-xs font-bold text-slate-300 mb-1">5. ບັນທຶກ / ຂໍ້ຄວາມເພີ່ມເຕີມ (Note)</label>
-                        <input id="xferNote" type="text" placeholder="ເຊັ່ນ: ຄ່າອາຫານທ່ຽງ, ແບ່ງຄ່າຫ້ອງ..." class="w-full bg-slate-900 border border-slate-700 focus:border-cyan-400 rounded-xl px-3.5 py-2.5 text-xs sm:text-sm text-white placeholder-slate-500 focus:outline-none">
-                    </div>
-
-                    <div class="flex items-center gap-2">
-                        <input id="xferSaveRecipient" type="checkbox" checked class="w-4 h-4 accent-cyan-400 rounded">
-                        <label for="xferSaveRecipient" class="text-xs text-slate-300">ບັນທຶກຜູ້ຮັບນີ້ໄວ້ໃນລາຍຊື່ຜູ້ຮັບດ່ວນ</label>
-                    </div>
-
-                    <button type="submit" class="btn-press w-full py-3 rounded-2xl bg-gradient-to-r from-emerald-400 to-cyan-400 hover:brightness-105 text-slate-950 font-extrabold text-sm shadow-lg">
-                        ກວດສອບ ແລະ ຢືນຢັນການໂອນ ➤
-                    </button>
-                </form>
-            </div>
-
-            <div class="lg:col-span-5 bank-card neon-purple rounded-3xl p-4 sm:p-6 flex flex-col justify-between gap-4">
-                <div>
-                    <h2 class="text-base sm:text-lg font-extrabold text-purple-300 mb-1">⚡ ຜູ້ຮັບເງິນດ່ວນ (Quick Recipients)</h2>
-                    <p class="text-xs text-slate-400 mb-3">ກົດເລືອກຜູ້ຮັບເພື່ອຕື່ມຂໍ້ມູນລົງໃນຟອມໂອນເງິນທັນທີ</p>
-                    <div id="savedRecipientsList" class="space-y-2 max-h-64 overflow-y-auto pr-1"></div>
-                </div>
-
-                <form id="addRecipientForm" class="bg-slate-950/85 border border-slate-800 rounded-2xl p-3.5 space-y-2.5">
-                    <div class="text-xs font-extrabold text-cyan-300">+ ເພີ່ມຜູ້ຮັບໃໝ່</div>
-                    <input id="newRecName" type="text" required placeholder="ຊື່ຜູ້ຮັບ (ເຊັ່ນ: ຄຳພັນ ໄຊຍະສິດ)" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-purple-400">
-                    <div class="flex gap-2">
-                        <input id="newRecAcc" type="text" required placeholder="ເລກບັນຊີ (ເຊັ່ນ: 020-99-1122334)" class="flex-1 bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-xs font-mono text-white placeholder-slate-500 focus:outline-none focus:border-purple-400">
-                        <button type="submit" class="btn-press px-3.5 py-2 rounded-xl bg-purple-500 hover:bg-purple-400 text-slate-950 font-extrabold text-xs shrink-0">ບັນທຶກ</button>
-                    </div>
-                </form>
-            </div>
-        </section>
-
-        <section id="secQr" class="bank-section hidden grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-5">
-            <div class="lg:col-span-6 bank-card neon-emerald rounded-3xl p-4 sm:p-6 flex flex-col items-center">
-                <div class="w-full mb-3">
-                    <h2 class="text-base sm:text-lg font-extrabold text-emerald-300">📲 ຮັບເງິນດ້ວຍ QR (Receive QR)</h2>
-                    <p class="text-xs text-slate-400">ສ້າງ QR ສຳລັບຮັບເງິນເຂົ້າບັນຊີ ໂດຍລະບຸຈຳນວນເງິນ ແລະ ບັນທຶກໄດ້</p>
-                </div>
-
-                <div class="w-full space-y-3 mb-4">
-                    <div>
-                        <label for="qrRecvAccount" class="block text-xs font-bold text-slate-300 mb-1">ບັນຊີຮັບເງິນ</label>
-                        <select id="qrRecvAccount" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-xs sm:text-sm font-bold text-white focus:outline-none focus:border-emerald-400"></select>
-                    </div>
-                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                        <div>
-                            <label for="qrRecvAmount" class="block text-xs font-bold text-slate-300 mb-1">ຈຳນວນເງິນຮັບ (<span class="curr-code-label">LAK</span>)</label>
-                            <input id="qrRecvAmount" type="number" step="any" min="0" placeholder="0 (ບໍ່ລະບຸກໍໄດ້)" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-xs sm:text-sm font-bold text-white focus:outline-none focus:border-emerald-400">
-                        </div>
-                        <div>
-                            <label for="qrRecvNote" class="block text-xs font-bold text-slate-300 mb-1">ບັນທຶກຮັບເງິນ</label>
-                            <input id="qrRecvNote" type="text" placeholder="ເຊັ່ນ: ຄ່າສິນຄ້າ, ຄ່າຝາກ" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-xs sm:text-sm text-white focus:outline-none focus:border-emerald-400">
-                        </div>
-                    </div>
-                </div>
-
-                <div class="bg-slate-950 border-2 border-emerald-400/50 rounded-3xl p-4 flex flex-col items-center w-full max-w-[260px]">
-                    <canvas id="receiveQrCanvas" width="196" height="196" class="rounded-xl bg-white p-1.5"></canvas>
-                    <div id="qrRecvCaption" class="mt-2.5 text-center text-xs font-bold text-emerald-200">LAO SMART BANK QR</div>
-                    <div id="qrRecvPayloadText" class="text-[10px] text-slate-400 font-mono truncate max-w-full mt-0.5"></div>
-                </div>
-
-                <button type="button" id="btnSimReceiveScan" class="btn-press mt-4 w-full max-w-[260px] py-2.5 px-4 rounded-2xl bg-emerald-400 hover:bg-emerald-300 text-slate-950 font-extrabold text-xs sm:text-sm shadow-lg">
-                    📥 ຈຳລອງມີຄົນສະແກນໂອນເຂົ້າ QR ນີ້
-                </button>
-            </div>
-
-            <div class="lg:col-span-6 bank-card neon-cyan rounded-3xl p-4 sm:p-6 flex flex-col justify-between gap-4">
-                <div>
-                    <h2 class="text-base sm:text-lg font-extrabold text-cyan-300 mb-1">🧾 ສະແກນຈ່າຍ QR ຄ່າບໍລິການ &amp; ຮ້ານຄ້າ</h2>
-                    <p class="text-xs text-slate-400 mb-4">ເລືອກປະເພດ QR ບິນຄ່າບໍລິການ ຫຼື ຮ້ານຄ້າ ເພື່ອຊຳລະເງິນ ແລະ ບັນທຶກລາຍຈ່າຍທັນທີ</p>
-
-                    <div class="mb-3">
-                        <label class="block text-xs font-bold text-slate-300 mb-1.5">ເລືອກຕົວຢ່າງ QR ທີ່ສະແກນພົບ:</label>
-                        <div class="grid grid-cols-2 gap-2" id="qrBillPresets">
-                            <button type="button" data-merchant="ຄ່າໄຟຟ້າ (EDL Bill)" data-cat="ຄ່າຫໍພັກ/ທີ່ຢູ່" data-usd="14" class="qr-preset-btn btn-press text-left p-2.5 rounded-2xl bg-amber-500/15 border border-amber-400/50 text-xs font-bold text-amber-200">⚡ ຄ່າໄຟຟ້າ</button>
-                            <button type="button" data-merchant="ຄ່ານ້ຳປະປາ (Water Supply)" data-cat="ຄ່າຫໍພັກ/ທີ່ຢູ່" data-usd="6" class="qr-preset-btn btn-press text-left p-2.5 rounded-2xl bg-slate-900 hover:bg-slate-800 border border-slate-700 text-xs font-bold text-slate-200">💧 ຄ່ານ້ຳປະປາ</button>
-                            <button type="button" data-merchant="ຄ່າອິນເຕີເນັດ (Fiber Net)" data-cat="ການສຶກສາ" data-usd="12" class="qr-preset-btn btn-press text-left p-2.5 rounded-2xl bg-slate-900 hover:bg-slate-800 border border-slate-700 text-xs font-bold text-slate-200">🌐 ອິນເຕີເນັດ</button>
-                            <button type="button" data-merchant="ຮ້ານກາເຟ &amp; ອາຫານ (Cafe QR)" data-cat="ຄ່າອາຫານ" data-usd="5" class="qr-preset-btn btn-press text-left p-2.5 rounded-2xl bg-slate-900 hover:bg-slate-800 border border-slate-700 text-xs font-bold text-slate-200">☕ ຮ້ານຄ້າ / ອາຫານ</button>
-                        </div>
-                    </div>
-
-                    <form id="qrPayForm" class="space-y-3 mt-4">
-                        <div>
-                            <label for="qrPayAccount" class="block text-xs font-bold text-slate-300 mb-1">ບັນຊີທີ່ໃຊ້ຈ່າຍ QR</label>
-                            <select id="qrPayAccount" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-xs sm:text-sm font-bold text-white focus:outline-none focus:border-cyan-400"></select>
-                        </div>
-                        <div>
-                            <label for="qrMerchantName" class="block text-xs font-bold text-slate-300 mb-1">ຊື່ຮ້ານຄ້າ / ຜູ້ໃຫ້ບໍລິການ</label>
-                            <input id="qrMerchantName" type="text" required value="ຄ່າໄຟຟ້າ (EDL Bill)" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3.5 py-2 text-xs sm:text-sm font-bold text-white focus:outline-none focus:border-cyan-400">
-                        </div>
-                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                            <div>
-                                <label for="qrPayAmount" class="block text-xs font-bold text-slate-300 mb-1">ຍອດຊຳລະ (<span class="curr-code-label">LAK</span>)</label>
-                                <input id="qrPayAmount" type="number" step="any" min="0.01" required class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3.5 py-2 text-xs sm:text-sm font-extrabold text-white focus:outline-none focus:border-cyan-400">
-                            </div>
-                            <div>
-                                <label for="qrPayCategory" class="block text-xs font-bold text-slate-300 mb-1">ໝວດລາຍຈ່າຍ</label>
-                                <select id="qrPayCategory" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-xs sm:text-sm font-bold text-white focus:outline-none focus:border-cyan-400">
-                                    <option value="ຄ່າຫໍພັກ/ທີ່ຢູ່">🏠 ຄ່າຫໍພັກ/ທີ່ຢູ່</option>
-                                    <option value="ຄ່າອາຫານ">🍜 ຄ່າອາຫານ</option>
-                                    <option value="ການສຶກສາ">📚 ການສຶກສາ</option>
-                                    <option value="ຄ່າເດີນທາງ">🚌 ຄ່າເດີນທາງ</option>
-                                    <option value="ອື່ນໆ">📌 ອື່ນໆ</option>
-                                </select>
-                            </div>
-                        </div>
-                        <button type="submit" class="btn-press w-full py-3 rounded-2xl bg-gradient-to-r from-cyan-400 to-purple-400 hover:brightness-105 text-slate-950 font-extrabold text-sm shadow-lg">
-                            ✓ ຊຳລະເງິນຜ່ານ QR ທັນທີ
-                        </button>
-                    </form>
-                </div>
-            </div>
-        </section>
-
-        <section id="secCards" class="bank-section hidden grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-5">
-            <div class="lg:col-span-6 bank-card rounded-3xl p-4 sm:p-6 flex flex-col items-center justify-between gap-4">
-                <div class="w-full flex items-center justify-between">
-                    <div>
-                        <h2 class="text-base sm:text-lg font-extrabold text-cyan-300">💳 ບັດເດບິດດິຈິຕອນ (Virtual Card)</h2>
-                        <p class="text-xs text-slate-400">ຄຸ້ມຄອງສະຖານະບັດ ແລະ ຄວາມປອດໄພແບບສົດໆ</p>
-                    </div>
-                    <span id="cardStatusBadge" class="px-2.5 py-1 rounded-full text-xs font-extrabold bg-emerald-500/20 text-emerald-300 border border-emerald-400/40">● ພ້ອມໃຊ້ງານ</span>
-                </div>
-
-                <div id="virtualCardVisual" class="virtual-debit-card w-full max-w-md rounded-3xl p-5 sm:p-6 text-white relative overflow-hidden">
-                    <div class="flex items-center justify-between mb-6">
-                        <span class="text-xs font-extrabold tracking-wider text-cyan-300 uppercase">LAO SMART BANK • DEBIT</span>
-                        <span class="px-2.5 py-1 rounded-lg bg-white/10 text-xs font-extrabold">PLATINUM</span>
-                    </div>
-                    <div class="flex items-center gap-3 mb-5">
-                        <div class="w-10 h-7 rounded-md bg-gradient-to-br from-amber-200 to-amber-500 border border-amber-100/60"></div>
-                        <span class="text-xs text-cyan-200/80 font-semibold">Contactless / Online</span>
-                    </div>
-                    <div id="cardNumberDisplay" class="text-lg sm:text-xl font-mono font-extrabold tracking-widest text-white mb-5">4532 •••• •••• 8894</div>
-                    <div class="flex items-end justify-between text-xs">
-                        <div>
-                            <div class="text-[10px] text-slate-300/75 uppercase">ຊື່ເຈົ້າຂອງບັດ</div>
-                            <div id="cardHolderDisplay" class="font-extrabold text-sm tracking-wide">SOULISAK PHOMMACHANH</div>
-                        </div>
-                        <div class="text-right">
-                            <div class="text-[10px] text-slate-300/75">ໝົດອາຍຸ / CVV</div>
-                            <div id="cardMetaDisplay" class="font-mono font-bold">12/29 • •••</div>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="flex flex-wrap gap-2.5 w-full max-w-md">
-                    <button type="button" id="btnToggleCardMask" class="btn-press flex-1 py-2.5 px-3 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-xs font-bold text-cyan-200">👁️ ສະແດງ / ເຊື່ອງເລກບັດ</button>
-                    <button type="button" id="btnFreezeCard" class="btn-press flex-1 py-2.5 px-3 rounded-xl bg-rose-500/20 hover:bg-rose-500/35 border border-rose-400/50 text-xs font-extrabold text-rose-200">❄️ ແຊ່ແຂງ / ປົດລັອກບັດ</button>
-                </div>
-            </div>
-
-            <div class="lg:col-span-6 bank-card neon-purple rounded-3xl p-4 sm:p-6 flex flex-col justify-between gap-4">
-                <div class="space-y-4">
-                    <div>
-                        <h2 class="text-base sm:text-lg font-extrabold text-purple-300 mb-1">🛡️ ຕັ້ງຄ່າຄວາມປອດໄພ &amp; ວົງເງິນ</h2>
-                        <p class="text-xs text-slate-400">ການຕັ້ງຄ່າຈະຖືກບັນທຶກໄວ້ໃນເຄື່ອງຂອງທ່ານ (localStorage)</p>
-                    </div>
-                    <div class="flex items-center justify-between p-3.5 rounded-2xl bg-slate-900/90 border border-slate-800">
-                        <div>
-                            <div class="text-xs sm:text-sm font-extrabold text-white">🌐 ອະນຸຍາດການຊຳລະອອນລາຍ &amp; QR</div>
-                            <div class="text-[11px] text-slate-400">ເປີດ/ປິດການໃຊ້ຈ່າຍຜ່ານຊ່ອງທາງອອນລາຍ</div>
-                        </div>
-                        <button type="button" id="btnToggleOnlinePay" class="btn-press px-3.5 py-1.5 rounded-xl bg-emerald-500 text-slate-950 font-extrabold text-xs">ເປີດຢູ່</button>
-                    </div>
-                    <div class="flex items-center justify-between p-3.5 rounded-2xl bg-slate-900/90 border border-slate-800">
-                        <div>
-                            <div class="text-xs sm:text-sm font-extrabold text-white">🔔 ແຈ້ງເຕືອນທຸກການເຄື່ອນໄຫວ</div>
-                            <div class="text-[11px] text-slate-400">ສະແດງແຈ້ງເຕືອນທັນທີເມື່ອມີການໂອນ ຫຼື ຮັບເງິນ</div>
-                        </div>
-                        <button type="button" id="btnToggleAlertPref" class="btn-press px-3.5 py-1.5 rounded-xl bg-cyan-400 text-slate-950 font-extrabold text-xs">ເປີດຢູ່</button>
-                    </div>
-                    <div class="p-4 rounded-2xl bg-slate-950/85 border border-purple-500/30 space-y-2.5">
-                        <div class="flex items-center justify-between text-xs font-bold">
-                            <span class="text-purple-200">🎚️ ວົງເງິນໂອນ/ໃຊ້ຈ່າຍສູງສຸດຕໍ່ມື້</span>
-                            <span id="dailyLimitSliderLabel" class="text-sm font-extrabold text-cyan-300">0 ₭</span>
-                        </div>
-                        <input id="dailyLimitSlider" type="range" min="100" max="5000" step="50" value="1000" class="w-full accent-cyan-400">
-                        <div class="flex justify-between text-[10px] text-slate-400">
-                            <span>ຕ່ຳສຸດ: <span id="limitMinHint"></span></span>
-                            <span>ສູງສຸດ: <span id="limitMaxHint"></span></span>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </section>
-
-        <section id="secHistory" class="bank-section hidden bank-card rounded-3xl p-4 sm:p-6 space-y-4">
-            <div class="flex flex-wrap items-center justify-between gap-3">
-                <div>
-                    <h2 class="text-base sm:text-lg font-extrabold text-cyan-300">📜 ປະຫວັດທຸລະກຳທັງໝົດ (Transaction History)</h2>
-                    <p class="text-xs text-slate-400">ຄົ້ນຫາ ແລະ ກັ່ນຕອງລາຍການເງິນເຂົ້າ, ເງິນອອກ, ໂອນເງິນ ແລະ ຈ່າຍ QR</p>
-                </div>
-                <button type="button" id="btnResetBankDemo" class="btn-press px-3.5 py-2 rounded-xl bg-amber-500/20 hover:bg-amber-500/35 border border-amber-400/50 text-xs font-extrabold text-amber-200">
-                    🔄 ຣີເຊັດຂໍ້ມູນຕົວຢ່າງ
-                </button>
-            </div>
-            <div class="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
-                <div class="flex items-center gap-1.5 overflow-x-auto pb-1 sm:pb-0" id="historyFilterChips">
-                    <button type="button" data-hfilter="all" class="hfilter-btn px-3 py-1.5 rounded-xl text-xs font-extrabold bg-cyan-400 text-slate-950 whitespace-nowrap">ທັງໝົດ</button>
-                    <button type="button" data-hfilter="in" class="hfilter-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-800 text-slate-300 hover:text-white whitespace-nowrap">ເງິນເຂົ້າ</button>
-                    <button type="button" data-hfilter="out" class="hfilter-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-800 text-slate-300 hover:text-white whitespace-nowrap">ເງິນອອກ</button>
-                    <button type="button" data-hfilter="transfer" class="hfilter-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-800 text-slate-300 hover:text-white whitespace-nowrap">ໂອນເງິນ</button>
-                    <button type="button" data-hfilter="qr" class="hfilter-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-800 text-slate-300 hover:text-white whitespace-nowrap">ຈ່າຍ QR</button>
-                </div>
-                <input id="historySearchInput" type="text" placeholder="🔍 ຄົ້ນຫາຊື່ລາຍການ, ໝວດ ຫຼື ບັນທຶກ..." class="sm:w-72 bg-slate-900 border border-slate-700 focus:border-cyan-400 rounded-xl px-3.5 py-2 text-xs text-white placeholder-slate-500 focus:outline-none">
-            </div>
-            <div id="historyRowsContainer" class="space-y-2.5 max-h-[520px] overflow-y-auto pr-1"></div>
-        </section>
-    </main>
 
     <script>
-        class BankAudioEngine {
-            constructor() {
-                this.ctx = null;
-                this.enabled = true;
-            }
-            unlock() {
+        const GAS_URL = 'https://script.google.com/macros/s/AKfycbwr8hX_Oihm8QJcoUOU3-bNfzpS0vkoE54ZnK_xfsddCh2fSFzwQ6TbhL5vlaprl5lR/exec';
+        const CREDS_KEY = 'lao_smart_bank_customer_creds_v1';
+        const SESSION_KEY = 'lao_smart_bank_customer_session_v1';
+        const BANK_ROOM_STORAGE_KEY = 'lao_smart_bank_active_room_v1';
+        // ປ່ຽນເປັນ 'lao_smart_bank.html' (ຫຼື path ຂອງທ່ານ) ຖ້າຕ້ອງການໃຫ້ເດ້ງໄປໜ້າຫ້ອງ lao_smart_bank.html ຫຼັງຈາກເຂົ້າສູ່ລະບົບ/ລົງທະບຽນສຳເລັດ
+        const REDIRECT_AFTER_LOGIN_URL = 'lao_smart_bank.html';
+
+        const tabLogin = document.getElementById('tabLogin');
+        const tabRegister = document.getElementById('tabRegister');
+        const loginForm = document.getElementById('loginForm');
+        const registerForm = document.getElementById('registerForm');
+        const loginRoomInput = document.getElementById('loginRoom');
+        const regRoomInput = document.getElementById('regRoom');
+        const headerRoomBadge = document.getElementById('headerRoomBadge');
+
+        function normalizeRoom(val) {
+            return String(val || 'MAIN').trim().toUpperCase() || 'MAIN';
+        }
+
+        function syncRoomInputs(roomValue) {
+            const r = normalizeRoom(roomValue);
+            if (loginRoomInput) loginRoomInput.value = r;
+            if (regRoomInput) regRoomInput.value = r;
+            if (headerRoomBadge) headerRoomBadge.textContent = r;
+            try { localStorage.setItem(BANK_ROOM_STORAGE_KEY, r); } catch (e) {}
+        }
+
+        const urlParams = new URLSearchParams(window.location.search);
+        const initialRoom = normalizeRoom(
+            urlParams.get('room') ||
+            (function () {
                 try {
-                    if (!this.ctx) {
-                        const AudioCtx = window.AudioContext || window.webkitAudioContext;
-                        this.ctx = new AudioCtx();
-                    }
-                    if (this.ctx.state === 'suspended') this.ctx.resume();
-                } catch (e) {}
-            }
-            toggle() {
-                this.enabled = !this.enabled;
-                return this.enabled;
-            }
-            playClick() {
-                if (!this.enabled) return;
-                this.unlock();
-                if (!this.ctx) return;
-                const now = this.ctx.currentTime;
-                const osc = this.ctx.createOscillator();
-                const gain = this.ctx.createGain();
-                osc.type = 'sine';
-                osc.frequency.setValueAtTime(620, now);
-                osc.frequency.exponentialRampToValueAtTime(840, now + 0.05);
-                gain.gain.setValueAtTime(0.045, now);
-                gain.gain.exponentialRampToValueAtTime(0.001, now + 0.06);
-                osc.connect(gain);
-                gain.connect(this.ctx.destination);
-                osc.start(now);
-                osc.stop(now + 0.065);
-            }
-            playChime() {
-                if (!this.enabled) return;
-                this.unlock();
-                if (!this.ctx) return;
-                const now = this.ctx.currentTime;
-                [587.33, 880, 1174.66].forEach((freq, idx) => {
-                    const osc = this.ctx.createOscillator();
-                    const gain = this.ctx.createGain();
-                    osc.type = 'triangle';
-                    osc.frequency.setValueAtTime(freq, now + idx * 0.065);
-                    gain.gain.setValueAtTime(0.065, now + idx * 0.065);
-                    gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.065 + 0.22);
-                    osc.connect(gain);
-                    gain.connect(this.ctx.destination);
-                    osc.start(now + idx * 0.065);
-                    osc.stop(now + idx * 0.065 + 0.24);
-                });
-            }
-            playError() {
-                if (!this.enabled) return;
-                this.unlock();
-                if (!this.ctx) return;
-                const now = this.ctx.currentTime;
-                const osc = this.ctx.createOscillator();
-                const gain = this.ctx.createGain();
-                osc.type = 'sawtooth';
-                osc.frequency.setValueAtTime(240, now);
-                osc.frequency.linearRampToValueAtTime(175, now + 0.15);
-                gain.gain.setValueAtTime(0.05, now);
-                gain.gain.exponentialRampToValueAtTime(0.001, now + 0.16);
-                osc.connect(gain);
-                gain.connect(this.ctx.destination);
-                osc.start(now);
-                osc.stop(now + 0.17);
-            }
-        }
-
-        const bankAudio = new BankAudioEngine();
-
-        function showBankToast(msg, icon = '✅', isErr = false) {
-            if (isErr) bankAudio.playError();
-            const el = document.getElementById('bankToast');
-            document.getElementById('bankToastMsg').textContent = msg;
-            document.getElementById('bankToastIcon').textContent = icon;
-            el.classList.remove('hidden');
-            clearTimeout(window._bankToastTimer);
-            window._bankToastTimer = setTimeout(() => el.classList.add('hidden'), 2600);
-        }
-
-        function copyToClipboardSafe(txt, msg = 'ຄັດລອກເລກບັນຊີສຳເລັດແລ້ວ!') {
-            try {
-                if (navigator.clipboard && navigator.clipboard.writeText) {
-                    navigator.clipboard.writeText(txt).catch(() => legacyCopy(txt));
-                } else {
-                    legacyCopy(txt);
+                    const savedSess = JSON.parse(localStorage.getItem(SESSION_KEY) || sessionStorage.getItem(SESSION_KEY) || 'null');
+                    if (savedSess && savedSess.room) return savedSess.room;
+                    return localStorage.getItem(BANK_ROOM_STORAGE_KEY) || 'MAIN';
+                } catch (e) {
+                    return 'MAIN';
                 }
-            } catch (e) {
-                legacyCopy(txt);
-            }
-            bankAudio.playClick();
-            showBankToast(msg, '📋');
-        }
-
-        function legacyCopy(txt) {
-            const ta = document.createElement('textarea');
-            ta.value = txt;
-            ta.style.position = 'fixed';
-            ta.style.opacity = '0';
-            document.body.appendChild(ta);
-            ta.select();
-            try { document.execCommand('copy'); } catch (e) {}
-            document.body.removeChild(ta);
-        }
-
-        const BANK_STORAGE_KEY = 'lao_smart_bank_standalone_v1';
-        const RATES_PER_USD = { USD: 1, LAK: 22000, VND: 25400 };
-        const CURRENCY_INFO = {
-            LAK: { symbol: '₭', code: 'LAK' },
-            USD: { symbol: '$', code: 'USD' },
-            VND: { symbol: '₫', code: 'VND' }
-        };
-
-        function getTodayStr() {
-            const d = new Date();
-            return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
-        }
-
-        function getNowTimeStr() {
-            return new Date().toLocaleTimeString('lo-LA', { hour: '2-digit', minute: '2-digit' });
-        }
-
-        function shiftDayIso(offsetDays) {
-            const d = new Date();
-            d.setDate(d.getDate() + offsetDays);
-            return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
-        }
-
-        function createInitialBankState() {
-            const today = getTodayStr();
-            const nowTime = getNowTimeStr();
-            return {
-                currency: 'LAK',
-                activeSection: 'overview',
-                selectedAccountId: 'acc_checking',
-                dailyLimitUsd: 1000,
-                dailyUsedUsd: 125,
-                dailyUsageDate: today,
-                cardSettings: {
-                    holder: 'SOULISAK PHOMMACHANH',
-                    maskedNumber: '4532 •••• •••• 8894',
-                    fullNumber: '4532 8819 0421 8894',
-                    expiryCvv: '12/29 • 742',
-                    maskedExpiryCvv: '12/29 • •••',
-                    unmasked: false,
-                    frozen: false,
-                    onlineEnabled: true,
-                    alertsEnabled: true
-                },
-                accounts: [
-                    { id: 'acc_checking', name: 'ບັນຊີເງິນຝາກປະຈຳ', subLabel: 'Checking Account', accNumber: '010-12-4589201', balanceUsd: 2450, frozen: false, accent: 'cyan' },
-                    { id: 'acc_savings', name: 'ບັນຊີເງິນຝາກອອມຊັບ', subLabel: 'Savings Account', accNumber: '010-28-9011456', balanceUsd: 5200, frozen: false, accent: 'emerald' },
-                    { id: 'acc_card', name: 'ບັນຊີບັດເດບິດ', subLabel: 'Card Vault', accNumber: '010-88-3340912', balanceUsd: 890, frozen: false, accent: 'purple' }
-                ],
-                recipients: [
-                    { id: 'rec_1', name: 'ສົມໃຈ ວົງສະຫວັນ', accNumber: '010-12-7738190', tag: 'ໝູ່ / ເພື່ອນຮ່ວມງານ' },
-                    { id: 'rec_2', name: 'ຄຳພັນ ໄຊຍະສິດ', accNumber: '020-15-6620118', tag: 'ຄອບຄົວ' },
-                    { id: 'rec_3', name: 'ນາງ ວິໄລພອນ ແກ້ວມະນີ', accNumber: '030-19-5541902', tag: 'ຄ່າຫໍພັກ / ບໍລິການ' }
-                ],
-                transactions: [
-                    { id: 'tx_101', kind: 'in', title: 'ເງິນເດືອນເຂົ້າບັນຊີ', category: 'ລາຍຮັບ/ເງິນເດືອນ', accountName: 'ບັນຊີເງິນຝາກປະຈຳ', amountUsd: 1650, note: 'ເງິນເດືອນປະຈຳເດືອນ', date: today, time: '08:30', status: 'ສຳເລັດ' },
-                    { id: 'tx_102', kind: 'transfer', title: 'ໂອນໃຫ້ ສົມໃຈ ວົງສະຫວັນ', category: 'ໂອນໃຫ້ໝູ່/ຄອບຄົວ', accountName: 'ບັນຊີເງິນຝາກປະຈຳ', amountUsd: 85, note: 'ແບ່ງຄ່າອາຫານ ແລະ ກາເຟ', date: today, time: '11:20', status: 'ສຳເລັດ' },
-                    { id: 'tx_103', kind: 'qr', title: 'ຈ່າຍ QR: ຄ່າໄຟຟ້າ (EDL Bill)', category: 'ຄ່າຫໍພັກ/ທີ່ຢູ່', accountName: 'ບັນຊີບັດເດບິດ', amountUsd: 40, note: 'ຊຳລະບິນຄ່າໄຟຟ້າຜ່ານ QR', date: today, time: nowTime, status: 'ສຳເລັດ' },
-                    { id: 'tx_104', kind: 'out', title: 'ຄ່າເດີນທາງປະຈຳອາທິດ', category: 'ຄ່າເດີນທາງ', accountName: 'ບັນຊີບັດເດບິດ', amountUsd: 55, note: 'ຄ່ານ້ຳມັນ ແລະ ການເດີນທາງ', date: shiftDayIso(-2), time: '16:10', status: 'ສຳເລັດ' },
-                    { id: 'tx_105', kind: 'in', title: 'ຮັບເງິນໂອນຈາກລູກຄ້າ', category: 'ລາຍຮັບ/ເງິນເດືອນ', accountName: 'ບັນຊີເງິນຝາກອອມຊັບ', amountUsd: 320, note: 'ຄ່າບໍລິການອອກແບບ', date: shiftDayIso(-4), time: '14:05', status: 'ສຳເລັດ' }
-                ]
-            };
-        }
-
-        let bankState = createInitialBankState();
-
-        const DEFAULT_GAS_URL = 'https://script.google.com/macros/s/AKfycbwr8hX_Oihm8QJcoUOU3-bNfzpS0vkoE54ZnK_xfsddCh2fSFzwQ6TbhL5vlaprl5lR/exec';
-        const DEFAULT_ROOM = 'MAIN';
-
-        function getBankDeviceId() {
-            let did = localStorage.getItem('lao_smart_bank_device_id');
-            if (!did) {
-                did = 'sb-dev-' + Math.random().toString(36).slice(2, 9);
-                localStorage.setItem('lao_smart_bank_device_id', did);
-            }
-            return did;
-        }
-
-        async function gasPost(payload) {
-            const url = (bankState.gasUrl || DEFAULT_GAS_URL).trim();
-            if (!url) throw new Error('Chưa cấu hình Apps Script URL');
-            const res = await fetch(url, {
-                method: 'POST',
-                headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-                body: JSON.stringify({
-                    room: (bankState.roomCode || DEFAULT_ROOM).toUpperCase(),
-                    deviceId: getBankDeviceId(),
-                    deviceLabel: 'Lao Smart Bank Web',
-                    ...payload
-                })
-            });
-            const data = await res.json();
-            if (!data.ok) throw new Error(data.error || 'Apps Script Error');
-            return data;
-        }
-
-        async function syncBankWithAppsScript(silent = true) {
-            const url = (bankState.gasUrl || DEFAULT_GAS_URL).trim();
-            const room = (bankState.roomCode || DEFAULT_ROOM).toUpperCase();
-            if (!url) return;
-            try {
-                const res = await fetch(`${url}?action=state&room=${encodeURIComponent(room)}&_t=${Date.now()}`);
-                const data = await res.json();
-                if (!data.ok) return;
-
-                if (data.rates && Number(data.rates.LAK) > 0) {
-                    RATES_PER_USD.LAK = Number(data.rates.LAK);
-                    if (Number(data.rates.VND) > 0) RATES_PER_USD.VND = Number(data.rates.LAK) / Number(data.rates.VND);
-                }
-
-                if (Array.isArray(data.accounts) && data.accounts.length > 0) {
-                    const accents = ['cyan', 'emerald', 'purple'];
-                    bankState.accounts = data.accounts.map((a, idx) => {
-                        const accCurr = String(a.currency || 'LAK').toUpperCase();
-                        const balUsd = (Number(a.balance) || 0) / (RATES_PER_USD[accCurr] || 1);
-                        return {
-                            id: a.accountId,
-                            name: a.ownerName || a.accountId,
-                            subLabel: `${accCurr} • ${a.room || room}`,
-                            accNumber: a.accountId,
-                            balanceUsd: balUsd,
-                            frozen: String(a.status || '').toUpperCase() === 'FROZEN',
-                            accent: accents[idx % accents.length]
-                        };
-                    });
-                    if (!bankState.accounts.some(x => x.id === bankState.selectedAccountId)) {
-                        bankState.selectedAccountId = bankState.accounts[0].id;
-                    }
-                }
-
-                const seenTx = new Set();
-                const cloudTx = [];
-                (data.approvals || []).forEach(req => {
-                    if (!req.reqId || seenTx.has(req.reqId)) return;
-                    seenTx.add(req.reqId);
-                    const c = String(req.currency || 'LAK').toUpperCase();
-                    cloudTx.push({
-                        id: req.reqId,
-                        kind: 'transfer',
-                        title: `ໂອນ: ${req.fromAccountId} ➔ ${req.toAccountId}`,
-                        category: 'ໂອນໃຫ້ໝູ່/ຄອບຄົວ',
-                        accountName: req.fromAccountId,
-                        amountUsd: (Number(req.amount) || 0) / (RATES_PER_USD[c] || 1),
-                        note: req.note || '',
-                        date: (req.isoTime || '').slice(0, 10) || getTodayStr(),
-                        time: (req.isoTime || '').slice(11, 16) || getNowTimeStr(),
-                        status: req.status === 'PENDING' ? 'ລໍຖ້າອະນຸມັດ' : (req.status === 'APPROVED' ? 'ສຳເລັດ' : 'ປະຕິເສດ')
-                    });
-                });
-                (data.ledger || []).forEach(tx => {
-                    if (!tx.txId || seenTx.has(tx.txId)) return;
-                    seenTx.add(tx.txId);
-                    const c = String(tx.currency || 'LAK').toUpperCase();
-                    cloudTx.push({
-                        id: tx.txId,
-                        kind: 'transfer',
-                        title: `ໂອນ: ${tx.fromAccountId} ➔ ${tx.toAccountId}`,
-                        category: 'ໂອນໃຫ້ໝູ່/ຄອບຄົວ',
-                        accountName: tx.fromAccountId,
-                        amountUsd: (Number(tx.amount) || 0) / (RATES_PER_USD[c] || 1),
-                        note: tx.note || '',
-                        date: (tx.isoTime || '').slice(0, 10) || getTodayStr(),
-                        time: (tx.isoTime || '').slice(11, 16) || getNowTimeStr(),
-                        status: tx.status === 'COMPLETED' ? 'ສຳເລັດ' : tx.status
-                    });
-                });
-
-                if (cloudTx.length > 0) {
-                    const localOnly = bankState.transactions.filter(t => !seenTx.has(t.id) && String(t.id).startsWith('tx_local_'));
-                    bankState.transactions = [...cloudTx, ...localOnly];
-                }
-
-                saveBankState();
-                renderAllBankUI();
-                if (!silent) showBankToast('Đã đồng bộ dữ liệu với Google Sheet / Admin', '☁️');
-            } catch (e) {
-                console.warn('SmartBank cloud sync:', e);
-            }
-        }
-
-
-        function saveBankState() {
-            try { localStorage.setItem(BANK_STORAGE_KEY, JSON.stringify(bankState)); } catch (e) {}
-        }
-
-        function loadBankState() {
-            try {
-                const raw = localStorage.getItem(BANK_STORAGE_KEY);
-                if (raw) {
-                    const parsed = JSON.parse(raw);
-                    if (parsed && Array.isArray(parsed.accounts) && Array.isArray(parsed.transactions)) {
-                        bankState = {
-                            ...createInitialBankState(),
-                            ...parsed,
-                            cardSettings: { ...createInitialBankState().cardSettings, ...(parsed.cardSettings || {}) }
-                        };
-                        const today = getTodayStr();
-                        if (bankState.dailyUsageDate !== today) {
-                            bankState.dailyUsageDate = today;
-                            bankState.dailyUsedUsd = 0;
-                        }
-                        return;
-                    }
-                }
-            } catch (e) {}
-            bankState = createInitialBankState();
-            saveBankState();
-        }
-
-        function convertFromUsd(usdVal, curr = bankState.currency) {
-            return usdVal * (RATES_PER_USD[curr] || 1);
-        }
-
-        function convertToUsd(currVal, curr = bankState.currency) {
-            return currVal / (RATES_PER_USD[curr] || 1);
-        }
-
-        function formatBankAmount(usdVal, curr = bankState.currency) {
-            const val = convertFromUsd(usdVal, curr);
-            const info = CURRENCY_INFO[curr] || CURRENCY_INFO.LAK;
-            const sign = val < 0 ? '-' : '';
-            const absVal = Math.abs(val);
-            if (curr === 'USD') {
-                return `${sign}$${absVal.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
-            }
-            return `${sign}${Math.round(absVal).toLocaleString('en-US')} ${info.symbol}`;
-        }
-
-        let historyFilterKind = 'all';
-        let pendingTransferPayload = null;
-
-        function switchBankSection(secName) {
-            bankState.activeSection = secName;
-            saveBankState();
-            document.querySelectorAll('.bank-section').forEach(sec => {
-                sec.classList.add('hidden');
-                sec.classList.remove('grid');
-            });
-            document.querySelectorAll('.sec-tab').forEach(btn => {
-                const active = btn.dataset.section === secName;
-                btn.classList.toggle('bg-gradient-to-r', active);
-                btn.classList.toggle('from-cyan-400', active);
-                btn.classList.toggle('to-emerald-400', active);
-                btn.classList.toggle('text-slate-950', active);
-                btn.classList.toggle('shadow', active);
-                btn.classList.toggle('text-slate-300', !active);
-            });
-            const targetEl = document.getElementById('sec' + secName.charAt(0).toUpperCase() + secName.slice(1));
-            if (targetEl) {
-                targetEl.classList.remove('hidden');
-                if (secName === 'transfer' || secName === 'qr' || secName === 'cards') {
-                    targetEl.classList.add('grid');
-                }
-            }
-            renderAllBankUI();
-        }
-
-        function switchCurrencyView(currCode) {
-            if (!RATES_PER_USD[currCode]) return;
-            bankState.currency = currCode;
-            saveBankState();
-            document.querySelectorAll('.curr-switch').forEach(btn => {
-                const active = btn.dataset.currency === currCode;
-                btn.classList.toggle('bg-cyan-400', active);
-                btn.classList.toggle('text-slate-950', active);
-                btn.classList.toggle('text-slate-300', !active);
-            });
-            document.querySelectorAll('.curr-code-label').forEach(el => {
-                el.textContent = currCode;
-            });
-            renderAllBankUI();
-        }
-
-        function getBankMetrics() {
-            const monthPrefix = getTodayStr().slice(0, 7);
-            const totalBalanceUsd = bankState.accounts.reduce((sum, acc) => sum + acc.balanceUsd, 0);
-            let monthIncomeUsd = 0;
-            let monthExpenseUsd = 0;
-            const expenseByCategory = {};
-
-            bankState.transactions.forEach(tx => {
-                const inMonth = (tx.date || '').startsWith(monthPrefix);
-                if (tx.kind === 'in') {
-                    if (inMonth) monthIncomeUsd += tx.amountUsd;
-                } else {
-                    if (inMonth) monthExpenseUsd += tx.amountUsd;
-                    const cat = tx.category || 'ອື່ນໆ';
-                    expenseByCategory[cat] = (expenseByCategory[cat] || 0) + tx.amountUsd;
-                }
-            });
-
-            const dailyLimitUsd = Math.max(1, bankState.dailyLimitUsd);
-            const dailyUsedUsd = Math.max(0, bankState.dailyUsedUsd);
-            const dailyRemainingUsd = Math.max(0, dailyLimitUsd - dailyUsedUsd);
-            const dailyUsedPct = Math.min(100, (dailyUsedUsd / dailyLimitUsd) * 100);
-
-            return { totalBalanceUsd, monthIncomeUsd, monthExpenseUsd, dailyLimitUsd, dailyUsedUsd, dailyRemainingUsd, dailyUsedPct, expenseByCategory };
-        }
-
-        let last7DayBuckets = [];
-        let lastCategorySlices = [];
-
-        function build7DayCashflowBuckets() {
-            const buckets = [];
-            for (let offset = -6; offset <= 0; offset++) {
-                const iso = shiftDayIso(offset);
-                let incUsd = 0, outUsd = 0;
-                bankState.transactions.forEach(tx => {
-                    if (tx.date === iso) {
-                        if (tx.kind === 'in') incUsd += tx.amountUsd;
-                        else outUsd += tx.amountUsd;
-                    }
-                });
-                buckets.push({ date: iso, label: offset === 0 ? 'ມື້ນີ້' : iso.slice(5), incUsd, outUsd });
-            }
-            return buckets;
-        }
-
-        function drawCashflow7dCanvas(highlightIndex = -1) {
-            const canvas = document.getElementById('cashflow7dCanvas');
-            const parent = canvas.parentElement;
-            const dpr = window.devicePixelRatio || 1;
-            const w = parent.clientWidth || 520;
-            const h = parent.clientHeight || 240;
-            canvas.width = w * dpr;
-            canvas.height = h * dpr;
-            const ctx = canvas.getContext('2d');
-            ctx.scale(dpr, dpr);
-            ctx.clearRect(0, 0, w, h);
-
-            last7DayBuckets = build7DayCashflowBuckets();
-            const padL = 16, padR = 16, padT = 22, padB = 30;
-            const plotW = Math.max(120, w - padL - padR);
-            const plotH = Math.max(80, h - padT - padB);
-            const maxVal = Math.max(10, ...last7DayBuckets.flatMap(b => [convertFromUsd(b.incUsd), convertFromUsd(b.outUsd)]));
-            const slotW = plotW / last7DayBuckets.length;
-            const barW = Math.max(7, Math.min(18, slotW * 0.27));
-
-            ctx.strokeStyle = 'rgba(148, 163, 184, 0.14)';
-            ctx.lineWidth = 1;
-            for (let i = 0; i <= 3; i++) {
-                const gy = padT + (plotH / 3) * i;
-                ctx.beginPath();
-                ctx.moveTo(padL, gy);
-                ctx.lineTo(w - padR, gy);
-                ctx.stroke();
-            }
-
-            last7DayBuckets.forEach((b, idx) => {
-                const cx = padL + slotW * (idx + 0.5);
-                if (idx === highlightIndex) {
-                    ctx.fillStyle = 'rgba(34, 211, 238, 0.09)';
-                    ctx.fillRect(padL + slotW * idx, padT - 4, slotW, plotH + 8);
-                }
-                const incH = (convertFromUsd(b.incUsd) / maxVal) * plotH;
-                const outH = (convertFromUsd(b.outUsd) / maxVal) * plotH;
-
-                ctx.fillStyle = '#34d399';
-                ctx.beginPath();
-                ctx.roundRect(cx - barW - 2, padT + plotH - incH, barW, Math.max(2, incH), [4, 4, 0, 0]);
-                ctx.fill();
-
-                ctx.fillStyle = '#fb7185';
-                ctx.beginPath();
-                ctx.roundRect(cx + 2, padT + plotH - outH, barW, Math.max(2, outH), [4, 4, 0, 0]);
-                ctx.fill();
-
-                ctx.fillStyle = idx === highlightIndex ? '#67e8f9' : '#94a3b8';
-                ctx.font = 'bold 11px "Noto Sans Lao", sans-serif';
-                ctx.textAlign = 'center';
-                ctx.fillText(b.label, cx, h - 10);
-            });
-        }
-
-        function drawCategoryBreakdownCanvas(summary, highlightIdx = -1) {
-            const canvas = document.getElementById('categoryBreakdownCanvas');
-            const parent = canvas.parentElement;
-            const dpr = window.devicePixelRatio || 1;
-            const w = parent.clientWidth || 340;
-            const h = parent.clientHeight || 240;
-            canvas.width = w * dpr;
-            canvas.height = h * dpr;
-            const ctx = canvas.getContext('2d');
-            ctx.scale(dpr, dpr);
-            ctx.clearRect(0, 0, w, h);
-
-            const palette = ['#22d3ee', '#a855f7', '#34d399', '#fb7185', '#fbbf24', '#60a5fa'];
-            const entries = Object.entries(summary.expenseByCategory || {})
-                .filter(([, usdVal]) => usdVal > 0)
-                .sort((a, b) => b[1] - a[1]);
-
-            const totalUsd = entries.reduce((acc, [, v]) => acc + v, 0);
-            lastCategorySlices = [];
-
-            if (totalUsd <= 0) {
-                ctx.fillStyle = '#94a3b8';
-                ctx.font = 'bold 12px "Noto Sans Lao", sans-serif';
-                ctx.textAlign = 'center';
-                ctx.fillText('ຍັງບໍ່ມີຂໍ້ມູນລາຍຈ່າຍຕາມໝວດ', w / 2, h / 2);
-                return;
-            }
-
-            const isCompact = w < 320;
-            const cx = isCompact ? w / 2 : w * 0.34;
-            const cy = isCompact ? h * 0.38 : h * 0.5;
-            const rOuter = Math.max(36, Math.min(cx - 16, cy - 16, 66));
-            const rInner = rOuter * 0.56;
-
-            let curAngle = -Math.PI / 2;
-            entries.forEach(([catName, usdVal], idx) => {
-                const span = (usdVal / totalUsd) * Math.PI * 2;
-                const color = palette[idx % palette.length];
-                ctx.fillStyle = color;
-                ctx.beginPath();
-                ctx.moveTo(cx, cy);
-                ctx.arc(cx, cy, idx === highlightIdx ? rOuter + 4 : rOuter, curAngle, curAngle + span);
-                ctx.closePath();
-                ctx.fill();
-
-                lastCategorySlices.push({
-                    name: catName, usdVal, pct: Math.round((usdVal / totalUsd) * 100),
-                    startAngle: curAngle, endAngle: curAngle + span, cx, cy, rInner, rOuter
-                });
-                curAngle += span;
-            });
-
-            ctx.fillStyle = '#070c1a';
-            ctx.beginPath();
-            ctx.arc(cx, cy, rInner, 0, Math.PI * 2);
-            ctx.fill();
-
-            ctx.fillStyle = '#f8fafc';
-            ctx.font = 'bold 11px "Noto Sans Lao", sans-serif';
-            ctx.textAlign = 'center';
-            ctx.textBaseline = 'middle';
-            ctx.fillText('ລວມຈ່າຍ', cx, cy - 6);
-            ctx.fillStyle = '#67e8f9';
-            ctx.font = 'bold 10px "Noto Sans Lao", sans-serif';
-            ctx.fillText('100%', cx, cy + 8);
-
-            if (!isCompact) {
-                const legX = w * 0.61;
-                let legY = Math.max(24, cy - (entries.length * 22) / 2);
-                entries.forEach(([catName], idx) => {
-                    const pct = Math.round((entries[idx][1] / totalUsd) * 100);
-                    ctx.fillStyle = palette[idx % palette.length];
-                    ctx.beginPath();
-                    ctx.arc(legX, legY, 5, 0, Math.PI * 2);
-                    ctx.fill();
-                    ctx.fillStyle = idx === highlightIdx ? '#67e8f9' : '#e2e8f0';
-                    ctx.font = 'bold 11px "Noto Sans Lao", sans-serif';
-                    ctx.textAlign = 'left';
-                    ctx.fillText(`${catName} (${pct}%)`, legX + 12, legY + 3.5);
-                    legY += 22;
-                });
-            }
-        }
-
-        function attachCanvasHoverHandlers() {
-            const cfCanvas = document.getElementById('cashflow7dCanvas');
-            const readout = document.getElementById('cashflowHoverReadout');
-            cfCanvas.addEventListener('mousemove', (e) => {
-                if (!last7DayBuckets.length) return;
-                const rect = cfCanvas.getBoundingClientRect();
-                const x = e.clientX - rect.left;
-                const plotW = Math.max(120, rect.width - 32);
-                const idx = Math.floor((x - 16) / (plotW / last7DayBuckets.length));
-                if (idx >= 0 && idx < last7DayBuckets.length) {
-                    const b = last7DayBuckets[idx];
-                    readout.textContent = `${b.label} (${b.date}): ເງິນເຂົ້າ ${formatBankAmount(b.incUsd)} • ເງິນອອກ ${formatBankAmount(b.outUsd)}`;
-                    drawCashflow7dCanvas(idx);
-                }
-            });
-            cfCanvas.addEventListener('mouseleave', () => {
-                readout.textContent = 'ເລື່ອນເມົາສ໌ ຫຼື ແຕະເທິງກຣາຟເພື່ອເບິ່ງຕົວເລກແຕ່ລະມື້';
-                drawCashflow7dCanvas(-1);
-            });
-
-            const catCanvas = document.getElementById('categoryBreakdownCanvas');
-            const catReadout = document.getElementById('categoryHoverReadout');
-            catCanvas.addEventListener('mousemove', (e) => {
-                if (!lastCategorySlices.length) return;
-                const rect = catCanvas.getBoundingClientRect();
-                const x = e.clientX - rect.left;
-                const y = e.clientY - rect.top;
-                let found = -1;
-                lastCategorySlices.forEach((sl, idx) => {
-                    const dist = Math.hypot(x - sl.cx, y - sl.cy);
-                    if (dist >= sl.rInner && dist <= sl.rOuter + 6) {
-                        let ang = Math.atan2(y - sl.cy, x - sl.cx);
-                        if (ang < -Math.PI / 2) ang += Math.PI * 2;
-                        if (ang >= sl.startAngle && ang <= sl.endAngle) found = idx;
-                    }
-                });
-                if (found >= 0) {
-                    const sl = lastCategorySlices[found];
-                    catReadout.textContent = `${sl.name}: ${formatBankAmount(sl.usdVal)} (${sl.pct}%)`;
-                    drawCategoryBreakdownCanvas(getBankMetrics(), found);
-                } else {
-                    catReadout.textContent = 'ສະຫຼຸບລາຍຈ່າຍຕາມໝວດໝູ່ໃນລະບົບ';
-                    drawCategoryBreakdownCanvas(getBankMetrics(), -1);
-                }
-            });
-        }
-
-        function renderAllBankUI() {
-            const metrics = getBankMetrics();
-            document.getElementById('kpiTotalBalance').textContent = formatBankAmount(metrics.totalBalanceUsd);
-            document.getElementById('kpiMonthIncome').textContent = formatBankAmount(metrics.monthIncomeUsd);
-            document.getElementById('kpiMonthExpense').textContent = formatBankAmount(metrics.monthExpenseUsd);
-            document.getElementById('kpiDailyRemaining').textContent = `ເຫຼືອ ${formatBankAmount(metrics.dailyRemainingUsd)}`;
-            document.getElementById('kpiDailyUsedText').textContent = `ໃຊ້ໄປ: ${formatBankAmount(metrics.dailyUsedUsd)} / ວົງເງິນ ${formatBankAmount(metrics.dailyLimitUsd)}`;
-            document.getElementById('kpiDailyLimitPct').textContent = `${Math.round(metrics.dailyUsedPct)}%`;
-            document.getElementById('kpiDailyProgressBar').style.width = `${metrics.dailyUsedPct}%`;
-
-            const accGrid = document.getElementById('accountsGrid');
-            const selectedAcc = bankState.accounts.find(a => a.id === bankState.selectedAccountId) || bankState.accounts[0];
-            if (selectedAcc) {
-                document.getElementById('selectedAccountBadge').textContent = `ບັນຊີທີ່ເລືອກ: ${selectedAcc.name}`;
-            }
-
-            accGrid.innerHTML = bankState.accounts.map(acc => {
-                const isSel = acc.id === bankState.selectedAccountId;
-                const borderGlow = acc.frozen
-                    ? 'border-rose-500/60 bg-rose-950/20'
-                    : isSel
-                        ? 'border-cyan-400 bg-slate-900/95 shadow-lg'
-                        : 'border-slate-800 bg-slate-900/75 hover:border-slate-700';
-
-                return `
-                    <div class="rounded-2xl border ${borderGlow} p-4 flex flex-col justify-between gap-3 transition">
-                        <div>
-                            <div class="flex items-center justify-between gap-2 mb-1">
-                                <span class="text-xs sm:text-sm font-extrabold text-white">${acc.name}</span>
-                                <span class="text-[10px] font-bold px-2 py-0.5 rounded-full ${acc.frozen ? 'bg-rose-500/20 text-rose-300' : 'bg-emerald-500/15 text-emerald-300'}">
-                                    ${acc.frozen ? '🔒 ລະງັບຊົ່ວຄາວ' : '● ປົກກະຕິ'}
-                                </span>
-                            </div>
-                            <div class="flex items-center gap-2 text-xs font-mono text-cyan-300/90 mb-2.5">
-                                <span>${acc.accNumber}</span>
-                                <button type="button" data-copyacc="${acc.accNumber}" class="copy-acc-btn px-2 py-0.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-[10px] font-sans font-bold text-slate-200">ຄັດລອກ</button>
-                            </div>
-                            <div class="text-lg sm:text-xl font-extrabold text-white">${formatBankAmount(acc.balanceUsd)}</div>
-                        </div>
-                        <div class="flex items-center gap-2 pt-1">
-                            <button type="button" data-selectacc="${acc.id}" class="select-acc-btn btn-press flex-1 py-2 rounded-xl text-xs font-extrabold ${isSel ? 'bg-cyan-400 text-slate-950' : 'bg-slate-800 hover:bg-slate-700 text-slate-200'} transition">
-                                ${isSel ? '✓ ບັນຊີຫຼັກ' : 'ເລືອກບັນຊີນີ້'}
-                            </button>
-                            <button type="button" data-freezeacc="${acc.id}" class="freeze-acc-btn btn-press px-3 py-2 rounded-xl bg-slate-800 hover:bg-rose-950/70 border border-slate-700 text-xs font-bold ${acc.frozen ? 'text-emerald-300' : 'text-rose-300'}">
-                                ${acc.frozen ? '🔓 ປົດ' : '🔒 ລັອກ'}
-                            </button>
-                        </div>
-                    </div>
-                `;
-            }).join('');
-
-            accGrid.querySelectorAll('.copy-acc-btn').forEach(btn => {
-                btn.addEventListener('click', (e) => {
-                    e.stopPropagation();
-                    copyToClipboardSafe(btn.dataset.copyacc, `ຄັດລອກເລກບັນຊີ ${btn.dataset.copyacc} ແລ້ວ!`);
-                });
-            });
-            accGrid.querySelectorAll('.select-acc-btn').forEach(btn => {
-                btn.addEventListener('click', () => {
-                    bankAudio.playClick();
-                    bankState.selectedAccountId = btn.dataset.selectacc;
-                    saveBankState();
-                    renderAllBankUI();
-                    showBankToast('ປ່ຽນບັນຊີຫຼັກທີ່ເລືອກແລ້ວ', '🏛️');
-                });
-            });
-            accGrid.querySelectorAll('.freeze-acc-btn').forEach(btn => {
-                btn.addEventListener('click', () => {
-                    const acc = bankState.accounts.find(a => a.id === btn.dataset.freezeacc);
-                    if (acc) {
-                        acc.frozen = !acc.frozen;
-                        saveBankState();
-                        bankAudio.playClick();
-                        showBankToast(acc.frozen ? `ລະງັບ ${acc.name} ຊົ່ວຄາວແລ້ວ` : `ປົດລະງັບ ${acc.name} ແລ້ວ`, acc.frozen ? '🔒' : '🔓');
-                        renderAllBankUI();
-                    }
-                });
-            });
-
-            const accOptionsHtml = bankState.accounts.map(a =>
-                `<option value="${a.id}" ${a.id === bankState.selectedAccountId ? 'selected' : ''}>${a.name} (${formatBankAmount(a.balanceUsd)})${a.frozen ? ' [ລະງັບ]' : ''}</option>`
-            ).join('');
-
-            document.getElementById('xferSourceAccount').innerHTML = accOptionsHtml;
-            document.getElementById('qrRecvAccount').innerHTML = accOptionsHtml;
-            document.getElementById('qrPayAccount').innerHTML = accOptionsHtml;
-
-            renderRecipientsList();
-            renderReceiveQrCanvas();
-            renderCardAndSecurityUI(metrics);
-            renderHistoryRows();
-            drawCashflow7dCanvas(-1);
-            drawCategoryBreakdownCanvas(metrics, -1);
-        }
-
-        function renderRecipientsList() {
-            const listEl = document.getElementById('savedRecipientsList');
-            if (!bankState.recipients.length) {
-                listEl.innerHTML = `<div class="text-xs text-slate-400 py-4 text-center">ຍັງບໍ່ມີຜູ້ຮັບທີ່ບັນທຶກໄວ້</div>`;
-                return;
-            }
-            listEl.innerHTML = bankState.recipients.map(rec => `
-                <div class="flex items-center justify-between gap-2 p-2.5 rounded-2xl bg-slate-900/85 border border-slate-800 hover:border-purple-400/50 transition">
-                    <button type="button" data-fillrec="${rec.id}" class="fill-rec-btn flex-1 text-left min-w-0">
-                        <div class="text-xs sm:text-sm font-extrabold text-white truncate">${rec.name}</div>
-                        <div class="text-[11px] font-mono text-cyan-300">${rec.accNumber} <span class="font-sans text-slate-400">• ${rec.tag || 'ຜູ້ຮັບ'}</span></div>
-                    </button>
-                    <button type="button" data-delrec="${rec.id}" class="del-rec-btn w-7 h-7 rounded-lg bg-slate-800 hover:bg-rose-950 text-slate-400 hover:text-rose-300 text-xs font-bold shrink-0">✕</button>
-                </div>
-            `).join('');
-
-            listEl.querySelectorAll('.fill-rec-btn').forEach(btn => {
-                btn.addEventListener('click', () => {
-                    const rec = bankState.recipients.find(r => r.id === btn.dataset.fillrec);
-                    if (rec) {
-                        bankAudio.playClick();
-                        document.getElementById('xferRecipientName').value = rec.name;
-                        document.getElementById('xferRecipientAcc').value = rec.accNumber;
-                        showBankToast(`ເລືອກຜູ້ຮັບ: ${rec.name}`, '⚡');
-                    }
-                });
-            });
-            listEl.querySelectorAll('.del-rec-btn').forEach(btn => {
-                btn.addEventListener('click', () => {
-                    bankState.recipients = bankState.recipients.filter(r => r.id !== btn.dataset.delrec);
-                    saveBankState();
-                    renderRecipientsList();
-                    showBankToast('ລຶບຜູ້ຮັບອອກຈາກລາຍຊື່ແລ້ວ', '🗑️');
-                });
-            });
-        }
-
-        function renderReceiveQrCanvas() {
-            const canvas = document.getElementById('receiveQrCanvas');
-            const ctx = canvas.getContext('2d');
-            const w = canvas.width, h = canvas.height;
-            ctx.fillStyle = '#ffffff';
-            ctx.fillRect(0, 0, w, h);
-
-            const accId = document.getElementById('qrRecvAccount').value || bankState.selectedAccountId;
-            const acc = bankState.accounts.find(a => a.id === accId) || bankState.accounts[0];
-            const amtRaw = parseFloat(document.getElementById('qrRecvAmount').value);
-            const noteStr = (document.getElementById('qrRecvNote').value || '').trim();
-            const amtLabel = !isNaN(amtRaw) && amtRaw > 0 ? formatBankAmount(convertToUsd(amtRaw)) : 'ບໍ່ລະບຸຍອດ';
-            const payload = `LAOSMARTQR|ACC:${acc ? acc.accNumber : ''}|AMT:${amtLabel}|NOTE:${noteStr || 'ຮັບເງິນ'}`;
-            document.getElementById('qrRecvCaption').textContent = `${acc ? acc.name : 'ບັນຊີ'} • ${amtLabel}`;
-            document.getElementById('qrRecvPayloadText').textContent = payload;
-
-            const cells = 21, margin = 14, cellSize = (w - margin * 2) / cells;
-            ctx.fillStyle = '#0f172a';
-            let seed = 2166136261;
-            for (let i = 0; i < payload.length; i++) {
-                seed ^= payload.charCodeAt(i);
-                seed = Math.imul(seed, 16777619);
-            }
-            const isFinderCorner = (r, c) => (r < 6 && c < 6) || (r < 6 && c >= cells - 6) || (r >= cells - 6 && c < 6);
-            for (let r = 0; r < cells; r++) {
-                for (let c = 0; c < cells; c++) {
-                    if (isFinderCorner(r, c)) continue;
-                    seed ^= (r * 131 + c * 97 + (seed >>> 11));
-                    seed = Math.imul(seed, 1664525) + 1013904223;
-                    if ((seed >>> 31) === 1) {
-                        ctx.fillRect(margin + c * cellSize, margin + r * cellSize, cellSize - 0.5, cellSize - 0.5);
-                    }
-                }
-            }
-            const drawFinder = (startR, startC) => {
-                const x = margin + startC * cellSize, y = margin + startR * cellSize, box = cellSize * 6;
-                ctx.fillStyle = '#0f172a';
-                ctx.fillRect(x, y, box, box);
-                ctx.fillStyle = '#ffffff';
-                ctx.fillRect(x + cellSize, y + cellSize, box - cellSize * 2, box - cellSize * 2);
-                ctx.fillStyle = '#0284c7';
-                ctx.fillRect(x + cellSize * 2, y + cellSize * 2, box - cellSize * 4, box - cellSize * 4);
-            };
-            drawFinder(0, 0);
-            drawFinder(0, cells - 6);
-            drawFinder(cells - 6, 0);
-        }
-
-        function renderCardAndSecurityUI(metrics) {
-            const cs = bankState.cardSettings;
-            document.getElementById('virtualCardVisual').classList.toggle('virtual-debit-frozen', !!cs.frozen);
-            document.getElementById('cardHolderDisplay').textContent = cs.holder || 'SOULISAK PHOMMACHANH';
-            document.getElementById('cardNumberDisplay').textContent = cs.unmasked ? cs.fullNumber : cs.maskedNumber;
-            document.getElementById('cardMetaDisplay').textContent = cs.unmasked ? cs.expiryCvv : cs.maskedExpiryCvv;
-
-            const badge = document.getElementById('cardStatusBadge');
-            if (cs.frozen) {
-                badge.textContent = '❄️ ບັດຖືກແຊ່ແຂງ';
-                badge.className = 'px-2.5 py-1 rounded-full text-xs font-extrabold bg-rose-500/25 text-rose-200 border border-rose-400/50';
+            })()
+        );
+        syncRoomInputs(initialRoom);
+
+        loginRoomInput.addEventListener('input', () => syncRoomInputs(loginRoomInput.value));
+        regRoomInput.addEventListener('input', () => syncRoomInputs(regRoomInput.value));
+
+        tabLogin.addEventListener('click', () => {
+            tabLogin.className = 'py-2.5 rounded-xl text-xs font-extrabold bg-gradient-to-r from-cyan-400 to-emerald-400 text-slate-950 transition';
+            tabRegister.className = 'py-2.5 rounded-xl text-xs font-bold text-slate-400 hover:text-white transition';
+            loginForm.classList.remove('hidden');
+            registerForm.classList.add('hidden');
+        });
+
+        tabRegister.addEventListener('click', () => {
+            tabRegister.className = 'py-2.5 rounded-xl text-xs font-extrabold bg-gradient-to-r from-cyan-400 to-purple-400 text-slate-950 transition';
+            tabLogin.className = 'py-2.5 rounded-xl text-xs font-bold text-slate-400 hover:text-white transition';
+            registerForm.classList.remove('hidden');
+            loginForm.classList.add('hidden');
+        });
+
+        document.getElementById('toggleLoginPin').addEventListener('click', () => {
+            const inp = document.getElementById('loginPin');
+            const btn = document.getElementById('toggleLoginPin');
+            if (inp.type === 'password') {
+                inp.type = 'text';
+                btn.textContent = '🙈 ເຊື່ອງ';
             } else {
-                badge.textContent = '● ພ້ອມໃຊ້ງານ';
-                badge.className = 'px-2.5 py-1 rounded-full text-xs font-extrabold bg-emerald-500/20 text-emerald-300 border border-emerald-400/40';
+                inp.type = 'password';
+                btn.textContent = '👁️ ສະແດງ';
             }
+        });
 
-            const onlineBtn = document.getElementById('btnToggleOnlinePay');
-            onlineBtn.textContent = cs.onlineEnabled ? 'ເປີດຢູ່' : 'ປິດຢູ່';
-            onlineBtn.className = cs.onlineEnabled
-                ? 'btn-press px-3.5 py-1.5 rounded-xl bg-emerald-500 text-slate-950 font-extrabold text-xs'
-                : 'btn-press px-3.5 py-1.5 rounded-xl bg-slate-700 text-slate-300 font-extrabold text-xs';
-
-            const alertBtn = document.getElementById('btnToggleAlertPref');
-            alertBtn.textContent = cs.alertsEnabled ? 'ເປີດຢູ່' : 'ປິດຢູ່';
-            alertBtn.className = cs.alertsEnabled
-                ? 'btn-press px-3.5 py-1.5 rounded-xl bg-cyan-400 text-slate-950 font-extrabold text-xs'
-                : 'btn-press px-3.5 py-1.5 rounded-xl bg-slate-700 text-slate-300 font-extrabold text-xs';
-
-            const slider = document.getElementById('dailyLimitSlider');
-            slider.value = Math.min(5000, Math.max(100, Math.round(bankState.dailyLimitUsd)));
-            document.getElementById('dailyLimitSliderLabel').textContent = formatBankAmount(metrics.dailyLimitUsd);
-            document.getElementById('limitMinHint').textContent = formatBankAmount(100);
-            document.getElementById('limitMaxHint').textContent = formatBankAmount(5000);
+        function showStatus(el, msg, isError = false) {
+            el.textContent = msg;
+            el.className = isError
+                ? 'rounded-xl px-3.5 py-2.5 text-xs font-bold bg-rose-500/15 border border-rose-400/50 text-rose-200'
+                : 'rounded-xl px-3.5 py-2.5 text-xs font-bold bg-emerald-500/15 border border-emerald-400/50 text-emerald-200';
+            el.classList.remove('hidden');
         }
 
-        function renderHistoryRows() {
-            const q = (document.getElementById('historySearchInput').value || '').trim().toLowerCase();
-            const list = bankState.transactions.filter(tx => {
-                if (historyFilterKind !== 'all' && tx.kind !== historyFilterKind) return false;
-                if (q) {
-                    const hay = `${tx.title} ${tx.category} ${tx.note || ''} ${tx.accountName || ''}`.toLowerCase();
-                    if (!hay.includes(q)) return false;
+        function getSavedCreds() {
+            try { return JSON.parse(localStorage.getItem(CREDS_KEY) || '{}'); } catch (e) { return {}; }
+        }
+
+        function saveCred(accountId, pin, ownerName) {
+            const all = getSavedCreds();
+            all[accountId.trim().toLowerCase()] = { accountId: accountId.trim(), pin: String(pin), ownerName };
+            try { localStorage.setItem(CREDS_KEY, JSON.stringify(all)); } catch (e) {}
+        }
+
+        function saveSession(sessionObj, remember) {
+            const str = JSON.stringify(sessionObj);
+            sessionStorage.setItem(SESSION_KEY, str);
+            if (remember) localStorage.setItem(SESSION_KEY, str);
+            else localStorage.removeItem(SESSION_KEY);
+            try { localStorage.setItem(BANK_ROOM_STORAGE_KEY, normalizeRoom(sessionObj.room)); } catch (e) {}
+        }
+
+        function buildTargetUrl(room) {
+            if (!REDIRECT_AFTER_LOGIN_URL) return '';
+            try {
+                const u = new URL(REDIRECT_AFTER_LOGIN_URL, window.location.href);
+                u.searchParams.set('room', normalizeRoom(room));
+                return u.toString();
+            } catch (e) {
+                const sep = REDIRECT_AFTER_LOGIN_URL.includes('?') ? '&' : '?';
+                return `${REDIRECT_AFTER_LOGIN_URL}${sep}room=${encodeURIComponent(normalizeRoom(room))}`;
+            }
+        }
+
+        // ຈັດການເຂົ້າສູ່ລະບົບ
+        loginForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const statusBox = document.getElementById('loginStatusBox');
+            const btn = document.getElementById('btnLoginSubmit');
+            statusBox.classList.add('hidden');
+
+            const accountInput = document.getElementById('loginAccount').value.trim();
+            const pinInput = document.getElementById('loginPin').value.trim();
+            const room = normalizeRoom(loginRoomInput.value);
+            const remember = document.getElementById('rememberMe').checked;
+            syncRoomInputs(room);
+
+            btn.disabled = true;
+            btn.textContent = '⏳ ກຳລັງກວດສອບຂໍ້ມູນ...';
+
+            try {
+                const res = await fetch(`${GAS_URL}?action=state&room=${encodeURIComponent(room)}&_t=${Date.now()}`);
+                const data = await res.json();
+                const accounts = (data && Array.isArray(data.accounts)) ? data.accounts : [];
+
+                const foundAcc = accounts.find(a =>
+                    String(a.accountId || '').toLowerCase() === accountInput.toLowerCase() ||
+                    String(a.ownerName || '').toLowerCase() === accountInput.toLowerCase()
+                );
+
+                const savedCreds = getSavedCreds();
+                const localEntry = savedCreds[accountInput.toLowerCase()];
+
+                if (!foundAcc && !localEntry) {
+                    throw new Error('⚠️ ບໍ່ພົບເລກບັນຊີນີ້ໃນຫ້ອງ ' + room + ' ກະລຸນາກວດສອບ ຫຼື ລົງທະບຽນໃໝ່');
                 }
-                return true;
-            });
 
-            const container = document.getElementById('historyRowsContainer');
-            if (!list.length) {
-                container.innerHTML = `<div class="py-10 text-center text-xs text-slate-400 bg-slate-900/60 rounded-2xl border border-slate-800">ບໍ່ພົບປະຫວັດທຸລະກຳທີ່ກົງກັບການຄົ້ນຫາ</div>`;
-                return;
+                const validLocalPin = localEntry && localEntry.pin === pinInput;
+                const validDefaultPin = pinInput === '123456' || pinInput === '1234';
+                if (!validLocalPin && !validDefaultPin) {
+                    throw new Error('⚠️ ລະຫັດ PIN ບໍ່ຖືກຕ້ອງ (PIN ເລີ່ມຕົ້ນ: 123456)');
+                }
+
+                if (foundAcc && String(foundAcc.status || '').toUpperCase() === 'FROZEN') {
+                    throw new Error('🔒 ບັນຊີນີ້ຖືກລະງັບຊົ່ວຄາວ ກະລຸນາຕິດຕໍ່ Admin');
+                }
+
+                const customerName = foundAcc ? (foundAcc.ownerName || foundAcc.accountId) : localEntry.ownerName;
+                const accountId = foundAcc ? foundAcc.accountId : localEntry.accountId;
+
+                saveCred(accountId, pinInput, customerName);
+                saveSession({ accountId, customerName, room, loginAt: new Date().toISOString() }, remember);
+
+                showStatus(statusBox, `✅ ເຂົ້າສູ່ລະບົບຫ້ອງ ${room} ສຳເລັດ! ຍິນດີຕ້ອນຮັບ ${customerName}`, false);
+
+                const targetUrl = buildTargetUrl(room);
+                if (targetUrl) {
+                    setTimeout(() => { window.location.href = targetUrl; }, 800);
+                }
+            } catch (err) {
+                showStatus(statusBox, err.message || '⚠️ ເກີດຂໍ້ຜິດພາດໃນການເຂົ້າສູ່ລະບົບ', true);
+            } finally {
+                btn.disabled = false;
+                btn.textContent = 'ເຂົ້າສູ່ລະບົບ ➤';
             }
+        });
 
-            const kindBadgeMap = {
-                in: { text: 'ເງິນເຂົ້າ', cls: 'bg-emerald-500/20 text-emerald-300', icon: '📥', isPlus: true },
-                out: { text: 'ເງິນອອກ', cls: 'bg-rose-500/20 text-rose-300', icon: '📤', isPlus: false },
-                transfer: { text: 'ໂອນເງິນ', cls: 'bg-cyan-500/20 text-cyan-300', icon: '💸', isPlus: false },
-                qr: { text: 'ຈ່າຍ QR', cls: 'bg-purple-500/20 text-purple-300', icon: '📱', isPlus: false }
-            };
-
-            container.innerHTML = list.map(tx => {
-                const kb = kindBadgeMap[tx.kind] || kindBadgeMap.out;
-                return `
-                    <div class="flex flex-wrap sm:flex-nowrap items-center justify-between gap-3 p-3.5 rounded-2xl bg-slate-900/85 border border-slate-800 hover:border-slate-700 transition">
-                        <div class="flex items-center gap-3 min-w-0">
-                            <span class="w-10 h-10 rounded-2xl bg-slate-800 flex items-center justify-center text-lg shrink-0">${kb.icon}</span>
-                            <div class="min-w-0">
-                                <div class="flex items-center gap-2 flex-wrap">
-                                    <span class="text-xs sm:text-sm font-extrabold text-white truncate">${tx.title}</span>
-                                    <span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full ${kb.cls}">${kb.text}</span>
-                                    <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-slate-800 text-slate-300">${tx.category}</span>
-                                </div>
-                                <div class="text-[11px] text-slate-400 mt-0.5">
-                                    ${tx.accountName || 'ບັນຊີ'} • ${tx.date} ${tx.time || ''}${tx.note ? ` • "${tx.note}"` : ''}
-                                </div>
-                            </div>
-                        </div>
-                        <div class="text-right shrink-0 ml-auto sm:ml-0">
-                            <div class="text-xs sm:text-sm font-extrabold ${kb.isPlus ? 'text-emerald-300' : 'text-rose-300'}">
-                                ${kb.isPlus ? '+' : '-'}${formatBankAmount(tx.amountUsd)}
-                            </div>
-                            <div class="text-[10px] text-emerald-400 font-semibold">${tx.status || 'ສຳເລັດ'}</div>
-                        </div>
-                    </div>
-                `;
-            }).join('');
-        }
-
-        document.getElementById('transferForm').addEventListener('submit', (e) => {
+        // ຈັດການລົງທະບຽນບັນຊີໃໝ່
+        registerForm.addEventListener('submit', async (e) => {
             e.preventDefault();
-            bankAudio.unlock();
-            if (bankState.cardSettings.frozen) {
-                showBankToast('ບັດ/ບັນຊີຖືກແຊ່ແຂງຢູ່ ກະລຸນາປົດລັອກກ່ອນໂອນເງິນ', '❄️', true);
-                return;
-            }
-            const accId = document.getElementById('xferSourceAccount').value;
-            const acc = bankState.accounts.find(a => a.id === accId);
-            const recName = document.getElementById('xferRecipientName').value.trim();
-            const recAcc = document.getElementById('xferRecipientAcc').value.trim();
-            const amtRaw = parseFloat(document.getElementById('xferAmount').value);
-            const cat = document.getElementById('xferCategory').value;
-            const note = document.getElementById('xferNote').value.trim();
-            const saveRec = document.getElementById('xferSaveRecipient').checked;
+            const statusBox = document.getElementById('registerStatusBox');
+            const btn = document.getElementById('btnRegisterSubmit');
+            statusBox.classList.add('hidden');
 
-            if (!acc || acc.frozen) {
-                showBankToast('ບັນຊີຕົ້ນທາງຖືກລະງັບ ຫຼື ບໍ່ພົບບັນຊີ', '🔒', true);
-                return;
-            }
-            if (!recName || !recAcc || isNaN(amtRaw) || amtRaw <= 0) {
-                showBankToast('ກະລຸນາປ້ອນຊື່ຜູ້ຮັບ, ເລກບັນຊີ ແລະ ຈຳນວນເງິນໃຫ້ຖືກຕ້ອງ', '⚠️', true);
-                return;
-            }
-            const amtUsd = convertToUsd(amtRaw);
-            if (amtUsd > acc.balanceUsd) {
-                showBankToast(`ຍອດເງິນໃນ ${acc.name} ບໍ່ພຽງພໍ`, '⚠️', true);
-                return;
-            }
-            const metrics = getBankMetrics();
-            if (amtUsd > metrics.dailyRemainingUsd) {
-                showBankToast(`ເກີນວົງເງິນໂອນຄົງເຫຼືອຕໍ່ມື້ (${formatBankAmount(metrics.dailyRemainingUsd)})`, '🛡️', true);
-                return;
-            }
+            const ownerName = document.getElementById('regName').value.trim();
+            const accountId = document.getElementById('regAccount').value.trim();
+            const email = document.getElementById('regEmail').value.trim();
+            const phone = document.getElementById('regPhone').value.trim();
+            const currency = document.getElementById('regCurrency').value;
+            const pin = document.getElementById('regPin').value.trim();
+            const room = normalizeRoom(regRoomInput.value);
+            syncRoomInputs(room);
 
-            pendingTransferPayload = { accId, recName, recAcc, amtUsd, cat, note, saveRec };
-            document.getElementById('confirmSummaryBox').innerHTML = `
-                <div class="flex justify-between"><span class="text-slate-400">ບັນຊີຕົ້ນທາງ:</span><span class="font-bold text-white">${acc.name}</span></div>
-                <div class="flex justify-between"><span class="text-slate-400">ຜູ້ຮັບ:</span><span class="font-bold text-cyan-200">${recName}</span></div>
-                <div class="flex justify-between"><span class="text-slate-400">ເລກບັນຊີປາຍທາງ:</span><span class="font-mono text-white">${recAcc}</span></div>
-                <div class="flex justify-between"><span class="text-slate-400">ໝວດໝູ່:</span><span class="font-bold text-purple-200">${cat}</span></div>
-                <div class="flex justify-between border-t border-slate-800 pt-2 mt-2"><span class="text-slate-300 font-bold">ຍອດໂອນທັງໝົດ:</span><span class="text-base font-extrabold text-emerald-300">${formatBankAmount(amtUsd)}</span></div>
-                ${note ? `<div class="text-xs text-slate-400 pt-1">ບັນທຶກ: ${note}</div>` : ''}
-            `;
-            bankAudio.playClick();
-            document.getElementById('transferConfirmModal').classList.remove('hidden');
-        });
+            btn.disabled = true;
+            btn.textContent = '⏳ ກຳລັງລົງທະບຽນບັນຊີ...';
 
-        function closeTransferModal() {
-            pendingTransferPayload = null;
-            document.getElementById('transferConfirmModal').classList.add('hidden');
-        }
-
-        document.getElementById('btnCloseConfirmModal').addEventListener('click', closeTransferModal);
-        document.getElementById('btnCancelTransfer').addEventListener('click', closeTransferModal);
-        document.getElementById('btnExecuteTransfer').addEventListener('click', () => {
-            if (!pendingTransferPayload) return;
-            const p = pendingTransferPayload;
-            const acc = bankState.accounts.find(a => a.id === p.accId);
-            if (!acc || acc.balanceUsd < p.amtUsd) {
-                closeTransferModal();
-                showBankToast('ບໍ່ສາມາດດຳເນີນການໂອນໄດ້', '⚠️', true);
-                return;
-            }
-            const amtInCurr = convertFromUsd(p.amtUsd);
-            gasPost({
-                action: 'transfer',
-                fromAccountId: acc.accNumber,
-                toAccountId: p.recAcc,
-                amount: amtInCurr,
-                currency: bankState.currency,
-                requireApproval: true,
-                note: p.note || `ໂອນໃຫ້ ${p.recName}`
-            }).then(() => syncBankWithAppsScript(true)).catch(() => {});
-            acc.balanceUsd -= p.amtUsd;
-            bankState.dailyUsedUsd += p.amtUsd;
-            if (p.saveRec && !bankState.recipients.some(r => r.accNumber === p.recAcc)) {
-                bankState.recipients.unshift({ id: 'rec_' + Date.now(), name: p.recName, accNumber: p.recAcc, tag: p.cat });
-            }
-            bankState.transactions.unshift({
-                id: 'tx_' + Date.now(), kind: 'transfer', title: `ໂອນໃຫ້ ${p.recName} (${p.recAcc})`,
-                category: p.cat, accountName: acc.name, amountUsd: p.amtUsd, note: p.note || 'ໂອນເງິນຜ່ານແອັບ',
-                date: getTodayStr(), time: getNowTimeStr(), status: 'ສຳເລັດ'
-            });
-            saveBankState();
-            closeTransferModal();
-            document.getElementById('transferForm').reset();
-            bankAudio.playChime();
-            if (bankState.cardSettings.alertsEnabled) {
-                showBankToast(`ໂອນເງິນ ${formatBankAmount(p.amtUsd)} ໃຫ້ ${p.recName} ສຳເລັດແລ້ວ!`, '💸');
-            }
-            renderAllBankUI();
-        });
-
-        ['qrRecvAccount', 'qrRecvAmount', 'qrRecvNote'].forEach(id => {
-            document.getElementById(id).addEventListener('input', renderReceiveQrCanvas);
-        });
-
-        document.getElementById('btnSimReceiveScan').addEventListener('click', () => {
-            const accId = document.getElementById('qrRecvAccount').value || bankState.selectedAccountId;
-            const acc = bankState.accounts.find(a => a.id === accId) || bankState.accounts[0];
-            if (!acc) return;
-            const amtRaw = parseFloat(document.getElementById('qrRecvAmount').value);
-            const amtUsd = (!isNaN(amtRaw) && amtRaw > 0) ? convertToUsd(amtRaw) : 35;
-            const note = (document.getElementById('qrRecvNote').value || '').trim() || 'ຮັບເງິນຜ່ານ QR ສ່ວນຕົວ';
-            acc.balanceUsd += amtUsd;
-            bankState.transactions.unshift({
-                id: 'tx_' + Date.now(), kind: 'in', title: `ຮັບເງິນ QR (${note})`, category: 'ລາຍຮັບ/ເງິນເດືອນ',
-                accountName: acc.name, amountUsd: amtUsd, note, date: getTodayStr(), time: getNowTimeStr(), status: 'ສຳເລັດ'
-            });
-            saveBankState();
-            bankAudio.playChime();
-            showBankToast(`ໄດ້ຮັບເງິນເຂົ້າ ${formatBankAmount(amtUsd)} ຜ່ານ QR ແລ້ວ!`, '📥');
-            renderAllBankUI();
-        });
-
-        document.querySelectorAll('.qr-preset-btn').forEach(btn => {
-            btn.addEventListener('click', () => {
-                bankAudio.playClick();
-                document.querySelectorAll('.qr-preset-btn').forEach(b => {
-                    b.className = 'qr-preset-btn btn-press text-left p-2.5 rounded-2xl bg-slate-900 hover:bg-slate-800 border border-slate-700 text-xs font-bold text-slate-200';
+            try {
+                const res = await fetch(GAS_URL, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                    body: JSON.stringify({
+                        action: 'upsertAccount',
+                        room,
+                        accountId,
+                        ownerName,
+                        email,
+                        phone,
+                        currency,
+                        balance: 0,
+                        status: 'ACTIVE'
+                    })
                 });
-                btn.className = 'qr-preset-btn btn-press text-left p-2.5 rounded-2xl bg-amber-500/15 border border-amber-400/50 text-xs font-bold text-amber-200';
-                document.getElementById('qrMerchantName').value = btn.dataset.merchant;
-                document.getElementById('qrPayCategory').value = btn.dataset.cat;
-                const inCurr = convertFromUsd(parseFloat(btn.dataset.usd) || 10);
-                document.getElementById('qrPayAmount').value = bankState.currency === 'USD' ? inCurr.toFixed(2) : Math.round(inCurr);
-            });
-        });
+                const data = await res.json();
+                if (!data.ok) throw new Error(data.error || 'ບໍ່ສາມາດບັນທຶກບັນຊີໄດ້');
 
-        document.getElementById('qrPayForm').addEventListener('submit', (e) => {
-            e.preventDefault();
-            if (!bankState.cardSettings.onlineEnabled || bankState.cardSettings.frozen) {
-                showBankToast('ການຊຳລະອອນລາຍ/QR ຖືກປິດ ຫຼື ບັດຖືກແຊ່ແຂງຢູ່', '🔒', true);
-                return;
+                saveCred(accountId, pin, ownerName);
+                saveSession({ accountId, customerName: ownerName, room, loginAt: new Date().toISOString() }, true);
+
+                showStatus(statusBox, `🎉 ລົງທະບຽນບັນຊີ "${ownerName}" (${accountId}) ໃນຫ້ອງ ${room} ສຳເລັດແລ້ວ!`, false);
+                registerForm.reset();
+                syncRoomInputs(room);
+
+                const targetUrl = buildTargetUrl(room);
+                if (targetUrl) {
+                    setTimeout(() => { window.location.href = targetUrl; }, 900);
+                }
+            } catch (err) {
+                showStatus(statusBox, '⚠️ ' + (err.message || 'ລົງທະບຽນບໍ່ສຳເລັດ'), true);
+            } finally {
+                btn.disabled = false;
+                btn.textContent = '✓ ຢືນຢັນລົງທະບຽນບັນຊີ';
             }
-            const accId = document.getElementById('qrPayAccount').value;
-            const acc = bankState.accounts.find(a => a.id === accId);
-            const merchant = document.getElementById('qrMerchantName').value.trim();
-            const amtRaw = parseFloat(document.getElementById('qrPayAmount').value);
-            const cat = document.getElementById('qrPayCategory').value;
-            if (!acc || acc.frozen || !merchant || isNaN(amtRaw) || amtRaw <= 0) {
-                showBankToast('ກະລຸນາກວດສອບບັນຊີ ແລະ ຍອດຊຳລະ QR', '⚠️', true);
-                return;
-            }
-            const amtUsd = convertToUsd(amtRaw);
-            if (amtUsd > acc.balanceUsd) {
-                showBankToast(`ຍອດເງິນໃນ ${acc.name} ບໍ່ພຽງພໍ`, '⚠️', true);
-                return;
-            }
-            const metrics = getBankMetrics();
-            if (amtUsd > metrics.dailyRemainingUsd) {
-                showBankToast('ເກີນວົງເງິນໃຊ້ຈ່າຍຄົງເຫຼືອຕໍ່ມື້', '🛡️', true);
-                return;
-            }
-            acc.balanceUsd -= amtUsd;
-            bankState.dailyUsedUsd += amtUsd;
-            bankState.transactions.unshift({
-                id: 'tx_' + Date.now(), kind: 'qr', title: `ຈ່າຍ QR: ${merchant}`, category: cat,
-                accountName: acc.name, amountUsd: amtUsd, note: `ສະແກນຈ່າຍ QR • ${merchant}`,
-                date: getTodayStr(), time: getNowTimeStr(), status: 'ສຳເລັດ'
-            });
-            saveBankState();
-            bankAudio.playChime();
-            showBankToast(`ຊຳລະ QR ${formatBankAmount(amtUsd)} ໃຫ້ "${merchant}" ສຳເລັດແລ້ວ!`, '📱');
-            renderAllBankUI();
-        });
-
-        document.getElementById('btnToggleCardMask').addEventListener('click', () => {
-            bankAudio.playClick();
-            bankState.cardSettings.unmasked = !bankState.cardSettings.unmasked;
-            saveBankState();
-            renderCardAndSecurityUI(getBankMetrics());
-        });
-
-        document.getElementById('btnFreezeCard').addEventListener('click', () => {
-            bankState.cardSettings.frozen = !bankState.cardSettings.frozen;
-            saveBankState();
-            bankAudio.playClick();
-            showBankToast(bankState.cardSettings.frozen ? 'ແຊ່ແຂງບັດເດບິດຊົ່ວຄາວແລ້ວ' : 'ປົດລັອກບັດເດບິດພ້ອມໃຊ້ງານແລ້ວ', bankState.cardSettings.frozen ? '❄️' : '💳');
-            renderCardAndSecurityUI(getBankMetrics());
-        });
-
-        document.getElementById('btnToggleOnlinePay').addEventListener('click', () => {
-            bankAudio.playClick();
-            bankState.cardSettings.onlineEnabled = !bankState.cardSettings.onlineEnabled;
-            saveBankState();
-            showBankToast(bankState.cardSettings.onlineEnabled ? 'ເປີດການຊຳລະອອນລາຍ & QR ແລ້ວ' : 'ປິດການຊຳລະອອນລາຍ & QR ແລ້ວ', '🌐');
-            renderCardAndSecurityUI(getBankMetrics());
-        });
-
-        document.getElementById('btnToggleAlertPref').addEventListener('click', () => {
-            bankAudio.playClick();
-            bankState.cardSettings.alertsEnabled = !bankState.cardSettings.alertsEnabled;
-            saveBankState();
-            renderCardAndSecurityUI(getBankMetrics());
-        });
-
-        document.getElementById('dailyLimitSlider').addEventListener('input', (e) => {
-            bankState.dailyLimitUsd = parseFloat(e.target.value) || 1000;
-            saveBankState();
-            renderAllBankUI();
-        });
-
-        document.getElementById('addRecipientForm').addEventListener('submit', (e) => {
-            e.preventDefault();
-            const name = document.getElementById('newRecName').value.trim();
-            const accNum = document.getElementById('newRecAcc').value.trim();
-            if (!name || !accNum) return;
-            bankState.recipients.unshift({ id: 'rec_' + Date.now(), name, accNumber: accNum, tag: 'ຜູ້ຮັບບັນທຶກ' });
-            saveBankState();
-            document.getElementById('addRecipientForm').reset();
-            bankAudio.playChime();
-            showBankToast(`ບັນທຶກຜູ້ຮັບ "${name}" ແລ້ວ`, '⚡');
-            renderRecipientsList();
-        });
-
-        document.querySelectorAll('.hfilter-btn').forEach(btn => {
-            btn.addEventListener('click', () => {
-                bankAudio.playClick();
-                historyFilterKind = btn.dataset.hfilter;
-                document.querySelectorAll('.hfilter-btn').forEach(b => {
-                    const active = b.dataset.hfilter === historyFilterKind;
-                    b.className = active
-                        ? 'hfilter-btn px-3 py-1.5 rounded-xl text-xs font-extrabold bg-cyan-400 text-slate-950 whitespace-nowrap'
-                        : 'hfilter-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-800 text-slate-300 hover:text-white whitespace-nowrap';
-                });
-                renderHistoryRows();
-            });
-        });
-
-        document.getElementById('historySearchInput').addEventListener('input', renderHistoryRows);
-
-        document.getElementById('btnResetBankDemo').addEventListener('click', () => {
-            const keepCurr = bankState.currency;
-            bankState = createInitialBankState();
-            bankState.currency = keepCurr;
-            saveBankState();
-            bankAudio.playChime();
-            showBankToast('ຣີເຊັດຂໍ້ມູນຕົວຢ່າງທະນາຄານສຳເລັດແລ້ວ', '🔄');
-            renderAllBankUI();
-        });
-
-        document.querySelectorAll('.sec-tab').forEach(btn => {
-            btn.addEventListener('click', () => {
-                bankAudio.playClick();
-                switchBankSection(btn.dataset.section);
-            });
-        });
-
-        document.querySelectorAll('.curr-switch').forEach(btn => {
-            btn.addEventListener('click', () => {
-                bankAudio.playClick();
-                switchCurrencyView(btn.dataset.currency);
-                showBankToast(`ປ່ຽນສະກຸນເງິນເປັນ ${btn.dataset.currency}`, '💱');
-            });
-        });
-
-        document.getElementById('btnAudioToggle').addEventListener('click', () => {
-            const on = bankAudio.toggle();
-            document.getElementById('audioIcon').textContent = on ? '🔊' : '🔇';
-            document.getElementById('audioLabel').textContent = on ? 'ສຽງ UI' : 'ປິດສຽງ';
-            showBankToast(on ? 'ເປີດສຽງ UI ແລ້ວ' : 'ປິດສຽງ UI ແລ້ວ', on ? '🔊' : '🔇');
-        });
-
-        window.addEventListener('resize', () => {
-            if (bankState.activeSection === 'overview') {
-                drawCashflow7dCanvas(-1);
-                drawCategoryBreakdownCanvas(getBankMetrics(), -1);
-            }
-        });
-
-        window.addEventListener('DOMContentLoaded', () => {
-            loadBankState();
-            syncBankWithAppsScript(true);
-            setInterval(() => syncBankWithAppsScript(true), 8000);
-            attachCanvasHoverHandlers();
-            switchCurrencyView(bankState.currency || 'LAK');
-            switchBankSection(bankState.activeSection || 'overview');
-            const initElectricInCurr = convertFromUsd(14);
-            document.getElementById('qrPayAmount').value = bankState.currency === 'USD'
-                ? initElectricInCurr.toFixed(2)
-                : Math.round(initElectricInCurr);
         });
     </script>
 </body>
