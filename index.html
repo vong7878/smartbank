@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="lo">
 <head>
@@ -667,6 +666,121 @@
 
         let bankState = createInitialBankState();
 
+        const DEFAULT_GAS_URL = 'https://script.google.com/macros/s/AKfycbwr8hX_Oihm8QJcoUOU3-bNfzpS0vkoE54ZnK_xfsddCh2fSFzwQ6TbhL5vlaprl5lR/exec';
+        const DEFAULT_ROOM = 'MAIN';
+
+        function getBankDeviceId() {
+            let did = localStorage.getItem('lao_smart_bank_device_id');
+            if (!did) {
+                did = 'sb-dev-' + Math.random().toString(36).slice(2, 9);
+                localStorage.setItem('lao_smart_bank_device_id', did);
+            }
+            return did;
+        }
+
+        async function gasPost(payload) {
+            const url = (bankState.gasUrl || DEFAULT_GAS_URL).trim();
+            if (!url) throw new Error('Chưa cấu hình Apps Script URL');
+            const res = await fetch(url, {
+                method: 'POST',
+                headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                body: JSON.stringify({
+                    room: (bankState.roomCode || DEFAULT_ROOM).toUpperCase(),
+                    deviceId: getBankDeviceId(),
+                    deviceLabel: 'Lao Smart Bank Web',
+                    ...payload
+                })
+            });
+            const data = await res.json();
+            if (!data.ok) throw new Error(data.error || 'Apps Script Error');
+            return data;
+        }
+
+        async function syncBankWithAppsScript(silent = true) {
+            const url = (bankState.gasUrl || DEFAULT_GAS_URL).trim();
+            const room = (bankState.roomCode || DEFAULT_ROOM).toUpperCase();
+            if (!url) return;
+            try {
+                const res = await fetch(`${url}?action=state&room=${encodeURIComponent(room)}&_t=${Date.now()}`);
+                const data = await res.json();
+                if (!data.ok) return;
+
+                if (data.rates && Number(data.rates.LAK) > 0) {
+                    RATES_PER_USD.LAK = Number(data.rates.LAK);
+                    if (Number(data.rates.VND) > 0) RATES_PER_USD.VND = Number(data.rates.LAK) / Number(data.rates.VND);
+                }
+
+                if (Array.isArray(data.accounts) && data.accounts.length > 0) {
+                    const accents = ['cyan', 'emerald', 'purple'];
+                    bankState.accounts = data.accounts.map((a, idx) => {
+                        const accCurr = String(a.currency || 'LAK').toUpperCase();
+                        const balUsd = (Number(a.balance) || 0) / (RATES_PER_USD[accCurr] || 1);
+                        return {
+                            id: a.accountId,
+                            name: a.ownerName || a.accountId,
+                            subLabel: `${accCurr} • ${a.room || room}`,
+                            accNumber: a.accountId,
+                            balanceUsd: balUsd,
+                            frozen: String(a.status || '').toUpperCase() === 'FROZEN',
+                            accent: accents[idx % accents.length]
+                        };
+                    });
+                    if (!bankState.accounts.some(x => x.id === bankState.selectedAccountId)) {
+                        bankState.selectedAccountId = bankState.accounts[0].id;
+                    }
+                }
+
+                const seenTx = new Set();
+                const cloudTx = [];
+                (data.approvals || []).forEach(req => {
+                    if (!req.reqId || seenTx.has(req.reqId)) return;
+                    seenTx.add(req.reqId);
+                    const c = String(req.currency || 'LAK').toUpperCase();
+                    cloudTx.push({
+                        id: req.reqId,
+                        kind: 'transfer',
+                        title: `ໂອນ: ${req.fromAccountId} ➔ ${req.toAccountId}`,
+                        category: 'ໂອນໃຫ້ໝູ່/ຄອບຄົວ',
+                        accountName: req.fromAccountId,
+                        amountUsd: (Number(req.amount) || 0) / (RATES_PER_USD[c] || 1),
+                        note: req.note || '',
+                        date: (req.isoTime || '').slice(0, 10) || getTodayStr(),
+                        time: (req.isoTime || '').slice(11, 16) || getNowTimeStr(),
+                        status: req.status === 'PENDING' ? 'ລໍຖ້າອະນຸມັດ' : (req.status === 'APPROVED' ? 'ສຳເລັດ' : 'ປະຕິເສດ')
+                    });
+                });
+                (data.ledger || []).forEach(tx => {
+                    if (!tx.txId || seenTx.has(tx.txId)) return;
+                    seenTx.add(tx.txId);
+                    const c = String(tx.currency || 'LAK').toUpperCase();
+                    cloudTx.push({
+                        id: tx.txId,
+                        kind: 'transfer',
+                        title: `ໂອນ: ${tx.fromAccountId} ➔ ${tx.toAccountId}`,
+                        category: 'ໂອນໃຫ້ໝູ່/ຄອບຄົວ',
+                        accountName: tx.fromAccountId,
+                        amountUsd: (Number(tx.amount) || 0) / (RATES_PER_USD[c] || 1),
+                        note: tx.note || '',
+                        date: (tx.isoTime || '').slice(0, 10) || getTodayStr(),
+                        time: (tx.isoTime || '').slice(11, 16) || getNowTimeStr(),
+                        status: tx.status === 'COMPLETED' ? 'ສຳເລັດ' : tx.status
+                    });
+                });
+
+                if (cloudTx.length > 0) {
+                    const localOnly = bankState.transactions.filter(t => !seenTx.has(t.id) && String(t.id).startsWith('tx_local_'));
+                    bankState.transactions = [...cloudTx, ...localOnly];
+                }
+
+                saveBankState();
+                renderAllBankUI();
+                if (!silent) showBankToast('Đã đồng bộ dữ liệu với Google Sheet / Admin', '☁️');
+            } catch (e) {
+                console.warn('SmartBank cloud sync:', e);
+            }
+        }
+
+
         function saveBankState() {
             try { localStorage.setItem(BANK_STORAGE_KEY, JSON.stringify(bankState)); } catch (e) {}
         }
@@ -1322,6 +1436,16 @@
                 showBankToast('ບໍ່ສາມາດດຳເນີນການໂອນໄດ້', '⚠️', true);
                 return;
             }
+            const amtInCurr = convertFromUsd(p.amtUsd);
+            gasPost({
+                action: 'transfer',
+                fromAccountId: acc.accNumber,
+                toAccountId: p.recAcc,
+                amount: amtInCurr,
+                currency: bankState.currency,
+                requireApproval: true,
+                note: p.note || `ໂອນໃຫ້ ${p.recName}`
+            }).then(() => syncBankWithAppsScript(true)).catch(() => {});
             acc.balanceUsd -= p.amtUsd;
             bankState.dailyUsedUsd += p.amtUsd;
             if (p.saveRec && !bankState.recipients.some(r => r.accNumber === p.recAcc)) {
@@ -1522,6 +1646,8 @@
 
         window.addEventListener('DOMContentLoaded', () => {
             loadBankState();
+            syncBankWithAppsScript(true);
+            setInterval(() => syncBankWithAppsScript(true), 8000);
             attachCanvasHoverHandlers();
             switchCurrencyView(bankState.currency || 'LAK');
             switchBankSection(bankState.activeSection || 'overview');
