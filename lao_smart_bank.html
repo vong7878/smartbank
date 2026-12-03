@@ -1356,43 +1356,24 @@ function getQrWorkCanvas(w, h) {
                 await video.play();
                 updateQrCameraUi('active', 'ກຳລັງສະແກນ QR...');
 
- let lastQrFrameTs = 0;
-const scanFrame = async (now = 0) => {
-    if (!qrCameraStream || video.paused || video.ended) return;
-    if (now - lastQrFrameTs >= 150 && video.readyState >= 2 && video.videoWidth > 0 && video.videoHeight > 0) {
-        lastQrFrameTs = now;
-        const quickCanvas = drawCroppedWhiteBg(video, 0, 0, video.videoWidth, video.videoHeight, 640);
-        const found = tryJsQrOnCanvas(quickCanvas) || await decodeQrFromImageSource(video, video.videoWidth, video.videoHeight);
-        if (found) {
-            handleScannedQrForTransfer(found);
-            return;
+  const scanFrame = async () => {
+                    if (!qrCameraStream || video.paused || video.ended) return;
+                    if (video.readyState >= 2 && video.videoWidth > 0 && video.videoHeight > 0) {
+                        const found = await decodeQrFromImageSource(video, video.videoWidth, video.videoHeight);
+                        if (found) {
+                            handleScannedQrForTransfer(found);
+                            return;
+                        }
+                    }
+                    qrScanLoopId = requestAnimationFrame(scanFrame);
+                };
+                qrScanLoopId = requestAnimationFrame(scanFrame);
+            } catch (err) {
+                stopQrCamera();
+                updateQrCameraUi('stopped', 'ບໍ່ສາມາດເປີດກ້ອງໄດ້');
+                showBankToast('ເປີດກ້ອງບໍ່ໄດ້ ກະລຸນາກວດສອບສິດກ້ອງ ຫຼື ອັບໂຫຼດຮູບ QR', '📷', true);
+            }
         }
-    }
-    qrScanLoopId = requestAnimationFrame(scanFrame);
-};
-qrScanLoopId = requestAnimationFrame(scanFrame);
-
-        async function scanUploadedQrImage(file) {
-            if (!file) return;
-            bankAudio.playClick();
-            const img = new Image();
-            const objectUrl = URL.createObjectURL(file);
-            img.onload = async () => {
-                URL.revokeObjectURL(objectUrl);
-                const found = await decodeQrFromImageSource(img, img.naturalWidth || img.width, img.naturalHeight || img.height);
-                if (found) {
-                    handleScannedQrForTransfer(found);
-                } else {
-                    showBankToast('ບໍ່ພົບລະຫັດ QR ໃນຮູບນີ້ ລອງຮູບ QR ທີ່ຄົມຊັດຂຶ້ນ', '⚠️', true);
-                }
-            };
-            img.onerror = () => {
-                URL.revokeObjectURL(objectUrl);
-                showBankToast('ບໍ່ສາມາດໂຫຼດຮູບພາບໄດ້', '⚠️', true);
-            };
-            img.src = objectUrl;
-        }
-
         function switchBankSection(secName) {
             if (secName !== 'qr') {
                 stopQrCamera();
