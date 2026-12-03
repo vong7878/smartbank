@@ -1356,24 +1356,21 @@ function getQrWorkCanvas(w, h) {
                 await video.play();
                 updateQrCameraUi('active', 'ກຳລັງສະແກນ QR...');
 
-                const scanFrame = async () => {
-                    if (!qrCameraStream || video.paused || video.ended) return;
-                    if (video.readyState >= 2 && video.videoWidth > 0 && video.videoHeight > 0) {
-                        const found = await decodeQrFromImageSource(video, video.videoWidth, video.videoHeight);
-                        if (found) {
-                            handleScannedQrForTransfer(found);
-                            return;
-                        }
-                    }
-                    qrScanLoopId = requestAnimationFrame(scanFrame);
-                };
-                qrScanLoopId = requestAnimationFrame(scanFrame);
-            } catch (err) {
-                stopQrCamera();
-                updateQrCameraUi('stopped', 'ບໍ່ສາມາດເປີດກ້ອງໄດ້');
-                showBankToast('ເປີດກ້ອງບໍ່ໄດ້ ກະລຸນາກວດສອບສິດກ້ອງ ຫຼື ອັບໂຫຼດຮູບ QR', '📷', true);
-            }
+ let lastQrFrameTs = 0;
+const scanFrame = async (now = 0) => {
+    if (!qrCameraStream || video.paused || video.ended) return;
+    if (now - lastQrFrameTs >= 150 && video.readyState >= 2 && video.videoWidth > 0 && video.videoHeight > 0) {
+        lastQrFrameTs = now;
+        const quickCanvas = drawCroppedWhiteBg(video, 0, 0, video.videoWidth, video.videoHeight, 640);
+        const found = tryJsQrOnCanvas(quickCanvas) || await decodeQrFromImageSource(video, video.videoWidth, video.videoHeight);
+        if (found) {
+            handleScannedQrForTransfer(found);
+            return;
         }
+    }
+    qrScanLoopId = requestAnimationFrame(scanFrame);
+};
+qrScanLoopId = requestAnimationFrame(scanFrame);
 
         async function scanUploadedQrImage(file) {
             if (!file) return;
