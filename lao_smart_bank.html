@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="lo">
 <head>
@@ -96,9 +97,9 @@
                         <h1 class="text-base sm:text-xl font-extrabold text-transparent bg-clip-text bg-gradient-to-r from-emerald-300 via-cyan-300 to-purple-300">
                             ແອັບການທະນາຄານ (Lao Smart Bank)
                         </h1>
-                        <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] sm:text-[11px] font-bold bg-emerald-500/15 text-emerald-300 border border-emerald-400/35">
+                        <span id="cloudSyncBadge" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] sm:text-[11px] font-bold bg-emerald-500/15 text-emerald-300 border border-emerald-400/35">
                             <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
-                            ໂຄດທະນາຄານແຍກຕ່າງຫາກ
+                            ເຊື່ອມຕໍ່ Apps Script
                         </span>
                     </div>
                     <p id="headerOwnerSubtitle" class="text-[11px] text-slate-400 hidden sm:block">ທະນາຄານດິຈິຕອນສ່ວນຕົວ • ໂອນເງິນ • ສະແກນ QR • ຄຸ້ມຄອງບັດ &amp; ບັນຊີ</p>
@@ -111,6 +112,11 @@
                     <button type="button" data-currency="USD" class="curr-switch px-2.5 py-1.5 rounded-lg text-slate-300 hover:text-white transition">USD $</button>
                     <button type="button" data-currency="VND" class="curr-switch px-2.5 py-1.5 rounded-lg text-slate-300 hover:text-white transition">VND ₫</button>
                 </div>
+
+                <button type="button" id="btnManualSync" class="btn-press px-2.5 sm:px-3 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 text-xs font-bold text-emerald-300 flex items-center gap-1" title="ຊິ້ງຂໍ້ມູນຈາກ Apps Script">
+                    <span>☁️</span>
+                    <span class="hidden md:inline">ຊິ້ງຂໍ້ມູນ</span>
+                </button>
 
                 <button type="button" id="btnAudioToggle" class="btn-press px-2.5 sm:px-3 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 text-xs font-bold text-cyan-300 flex items-center gap-1" title="ເປີດ/ປິດສຽງ UI">
                     <span id="audioIcon">🔊</span>
@@ -328,7 +334,7 @@
             <div class="lg:col-span-6 bank-card neon-emerald rounded-3xl p-4 sm:p-6 flex flex-col items-center">
                 <div class="w-full mb-3">
                     <h2 class="text-base sm:text-lg font-extrabold text-emerald-300">📲 ຮັບເງິນດ້ວຍ QR (Receive QR)</h2>
-                    <p class="text-xs text-slate-400">ສ້າງ QR ສຳລັບຮັບເງິນເຂົ້າບັນຊີ ໂດຍລະບຸຈຳນວນເງິນ ແລະ ບັນທຶກໄດ້</p>
+                    <p class="text-xs text-slate-400">ສ້າງ QR ສຳລັບຮັບເງິນເຂົ້າບັນຊີ ໂດຍລະບຸຈຳນນເງິນ ແລະ ບັນທຶກໄດ້</p>
                 </div>
 
                 <div class="w-full space-y-3 mb-4">
@@ -495,7 +501,7 @@
                 <div class="space-y-4">
                     <div>
                         <h2 class="text-base sm:text-lg font-extrabold text-purple-300 mb-1">🛡️ ຕັ້ງຄ່າຄວາມປອດໄພ &amp; ວົງເງິນ</h2>
-                        <p class="text-xs text-slate-400">ການຕັ້ງຄ່າຈະຖືກບັນທຶກໄວ້ໃນເຄື່ອງຂອງທ່ານ (localStorage)</p>
+                        <p class="text-xs text-slate-400">ວົງເງິນໂອນຕໍ່ມື້ຈະຊິ້ງຈາກ Google Apps Script ໂດຍກົງ</p>
                     </div>
                     <div class="flex items-center justify-between p-3.5 rounded-2xl bg-slate-900/90 border border-slate-800">
                         <div>
@@ -513,13 +519,14 @@
                     </div>
                     <div class="p-4 rounded-2xl bg-slate-950/85 border border-purple-500/30 space-y-2.5">
                         <div class="flex items-center justify-between text-xs font-bold">
-                            <span class="text-purple-200">🎚️ ວົງເງິນໂອນ/ໃຊ້ຈ່າຍສູງສຸດຕໍ່ມື້</span>
-                            <span id="dailyLimitSliderLabel" class="text-sm font-extrabold text-cyan-300">23,000,000 ₭</span>
+                            <span class="text-purple-200">🎚️ ວົງເງິນໂອນສູງສຸດຕໍ່ມື້ (ຈາກ Apps Script)</span>
+                            <span id="dailyLimitSliderLabel" class="text-sm font-extrabold text-cyan-300">22,400,000 ₭</span>
                         </div>
-                        <input id="dailyLimitSlider" type="range" min="100000" max="100000000" step="100000" value="23000000" class="w-full accent-cyan-400">
+                        <input id="dailyLimitSlider" type="range" min="100000" max="100000000" step="100000" value="22400000" disabled class="w-full accent-cyan-400 opacity-75 cursor-not-allowed">
                         <div class="flex justify-between text-[10px] text-slate-400">
-                            <span>ຕ່ຳສຸດ: <span id="limitMinHint"></span></span>
-                            <span>ສູງສຸດ: <span id="limitMaxHint"></span></span>
+                            <span>LAK: <span id="limitLakHint">22,400,000 ₭</span></span>
+                            <span>VND: <span id="limitVndHint">25,800,000 ₫</span></span>
+                            <span>USD: <span id="limitUsdHint">$1,000.00</span></span>
                         </div>
                     </div>
                 </div>
@@ -632,7 +639,7 @@
             document.getElementById('bankToastIcon').textContent = icon;
             el.classList.remove('hidden');
             clearTimeout(window._bankToastTimer);
-            window._bankToastTimer = setTimeout(() => el.classList.add('hidden'), 2600);
+            window._bankToastTimer = setTimeout(() => el.classList.add('hidden'), 2800);
         }
 
         function copyToClipboardSafe(txt, msg = 'ຄັດລອກເລກບັນຊີສຳເລັດແລ້ວ!') {
@@ -660,142 +667,153 @@
             document.body.removeChild(ta);
         }
 
-     const BANK_STORAGE_KEY = 'lao_smart_bank_standalone_v3';
-const AUTH_SESSION_KEY = 'lao_smart_bank_customer_session_v1';
-const AUTH_ROOM_KEY = 'lao_smart_bank_active_room_v1';
+        const BANK_STORAGE_KEY = 'lao_smart_bank_standalone_v3';
+        const AUTH_SESSION_KEY = 'lao_smart_bank_customer_session_v1';
+        const AUTH_ROOM_KEY = 'lao_smart_bank_active_room_v1';
 
-// ອັດຕາແລກປ່ຽນຝັ່ງ Frontend (ປັບໃຫ້ກົງກັບ Backend ຫຼື ຕາມທີ່ທ່ານຕ້ອງການ)
-const RATES_PER_USD = { USD: 1, LAK: 23000, VND: 24500 };
+        // ອັດຕາແລກປ່ຽນ: 1 ຫົວໜ່ວຍສະກຸນເງິນ = ຈັກ LAK (ຊິ້ງຈາກ CONFIG.RATE_TO_LAK ໃນ Apps Script)
+        const RATE_TO_LAK = {
+            LAK: 1,
+            USD: 22500,
+            THB: 650,
+            VND: 0.88,
+            EUR: 24500
+        };
 
-// ວົງເງິນໂອນສູງສຸດຕໍ່ມື້ຕາມສະກຸນເງິນ (ໃຫ້ກົງກັບ CONFIG.DAILY_LIMITS ໃນ Apps Script)
-const DAILY_LIMITS_BY_CURR = {
-    LAK: 22400000,
-    VND: 25800000,
-    USD: 1000
-};
+        // ຄ່າເລີ່ມຕົ້ນກ່ອນຊິ້ງຈາກ Apps Script (ຈະຖືກອັບເດດທັນທີຈາກ data.dailyLimits)
+        const DEFAULT_DAILY_LIMITS = {
+            LAK: 22400000,
+            VND: 25800000,
+            USD: 1000
+        };
 
-const CURRENCY_INFO = {
-    LAK: { symbol: '₭', code: 'LAK' },
-    USD: { symbol: '$', code: 'USD' },
-    VND: { symbol: '₫', code: 'VND' }
-};
+        const CURRENCY_INFO = {
+            LAK: { symbol: '₭', code: 'LAK' },
+            USD: { symbol: '$', code: 'USD' },
+            VND: { symbol: '₫', code: 'VND' }
+        };
 
-const SLIDER_CONFIG_BY_CURR = {
-    LAK: { min: 100000, max: 100000000, step: 100000, defaultVal: 22400000 },
-    VND: { min: 100000, max: 100000000, step: 100000, defaultVal: 25800000 },
-    USD: { min: 10, max: 5000, step: 10, defaultVal: 1000 }
-};
+        const SLIDER_CONFIG_BY_CURR = {
+            LAK: { min: 100000, max: 100000000, step: 100000, defaultVal: 22400000 },
+            VND: { min: 100000, max: 100000000, step: 100000, defaultVal: 25800000 },
+            USD: { min: 10, max: 5000, step: 10, defaultVal: 1000 }
+        };
 
-function normalizeOwnerName(name) {
-    return String(name || '').trim().toLowerCase().replace(/\s+/g, ' ');
-}
+        function normalizeOwnerName(name) {
+            return String(name || '').trim().toLowerCase().replace(/\s+/g, ' ');
+        }
 
-function getActiveCustomerSession() {
-    try {
-        const raw = sessionStorage.getItem(AUTH_SESSION_KEY) || localStorage.getItem(AUTH_SESSION_KEY);
-        return raw ? JSON.parse(raw) : null;
-    } catch (e) {
-        return null;
-    }
-}
-
-function getTodayStr() {
-    const d = new Date();
-    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
-}
-
-function getNowTimeStr() {
-    return new Date().toLocaleTimeString('lo-LA', { hour: '2-digit', minute: '2-digit' });
-}
-
-function shiftDayIso(offsetDays) {
-    const d = new Date();
-    d.setDate(d.getDate() + offsetDays);
-    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
-}
-
-// ແປງຈຳນວນເງິນຈາກສະກຸນ curr ໄປເປັນ USD (ໃຊ້ຄິດໄລ່ dailyUsedUsd / dailyLimitUsd ໃນ Frontend)
-function convertToUsd(amount, curr = 'USD') {
-    const code = String(curr || 'USD').toUpperCase();
-    const rate = RATES_PER_USD[code] || 1;
-    return Number(amount || 0) / rate;
-}
-
-// ແປງຈຳນວນເງິນຈາກ USD ໄປເປັນສະກຸນ curr
-function convertFromUsd(amountUsd, curr = 'LAK') {
-    const code = String(curr || 'LAK').toUpperCase();
-    const rate = RATES_PER_USD[code] || 1;
-    return Math.round((Number(amountUsd || 0) * rate + Number.EPSILON) * 100) / 100;
-}
-
-// ດຶງວົງເງິນຕໍ່ມື້ຕາມສະກຸນທີ່ເລືອກ
-function getDailyLimitForCurrency(curr = 'LAK', state = null) {
-    const code = String(curr || 'LAK').toUpperCase();
-    if (state && state.dailyLimits && Number(state.dailyLimits[code]) > 0) {
-        return Number(state.dailyLimits[code]);
-    }
-    if (DAILY_LIMITS_BY_CURR[code]) {
-        return DAILY_LIMITS_BY_CURR[code];
-    }
-    const limitUsd = (state && Number(state.dailyLimitUsd)) || 1000;
-    return convertFromUsd(limitUsd, code);
-}
-
-function createInitialBankState() {
-    const today = getTodayStr();
-    const nowTime = getNowTimeStr();
-    const sess = getActiveCustomerSession();
-    const ownerLabel = (sess && sess.customerName) ? String(sess.customerName).trim() : 'Vongvilay SAISATHONE';
-    const primaryAccNum = (sess && sess.accountId) ? String(sess.accountId).trim() : '99922256';
-    const secondaryAccNum = primaryAccNum === '101681688' ? '99922256' : '101681688';
-
-    return {
-        ownerName: ownerLabel,
-        currency: 'LAK',
-        activeSection: 'overview',
-        selectedAccountId: primaryAccNum,
-        dailyLimitUsd: 1000,
-        dailyLimits: { ...DAILY_LIMITS_BY_CURR },
-        dailyUsedUsd: 0,
-        dailyUsageDate: today,
-        cardSettings: {
-            holder: ownerLabel,
-            maskedNumber: '4532 •••• •••• 8894',
-            fullNumber: '4532 8819 0421 8894',
-            expiryCvv: '12/29 • 742',
-            maskedExpiryCvv: '12/29 • •••',
-            unmasked: false,
-            frozen: false,
-            onlineEnabled: true,
-            alertsEnabled: true
-        },
-        accounts: [
-            { id: primaryAccNum, name: ownerLabel, subLabel: 'Primary Account', accNumber: primaryAccNum, balanceUsd: 0, frozen: false, accent: 'cyan' },
-            { id: secondaryAccNum, name: ownerLabel, subLabel: 'Secondary Account', accNumber: secondaryAccNum, balanceUsd: 0, frozen: false, accent: 'emerald' }
-        ],
-        recipients: [
-            { id: 'rec_1', name: 'ສົມໃຈ ວົງສະຫວັນ', accNumber: '010-12-7738190', tag: 'ໝູ່ / ເພື່ອນຮ່ວມງານ' },
-            { id: 'rec_2', name: 'ຄຳພັນ ໄຊຍະສິດ', accNumber: '020-15-6620118', tag: 'ຄອບຄົວ' }
-        ],
-        transactions: [
-            {
-                id: 'tx_demo_1',
-                kind: 'in',
-                fromAccountId: 'EXTERNAL',
-                toAccountId: primaryAccNum,
-                timestamp: Date.now() - 3600000,
-                title: `ຮັບເງິນເຂົ້າບັນຊີ ${primaryAccNum}`,
-                category: 'ລາຍຮັບ/ເງິນເດືອນ',
-                accountName: primaryAccNum,
-                amountUsd: 100,
-                note: 'ຍອດຕົວຢ່າງເລີ່ມຕົ້ນ',
-                date: today,
-                time: nowTime,
-                status: 'ສຳເລັດ'
+        function getActiveCustomerSession() {
+            try {
+                const raw = sessionStorage.getItem(AUTH_SESSION_KEY) || localStorage.getItem(AUTH_SESSION_KEY);
+                return raw ? JSON.parse(raw) : null;
+            } catch (e) {
+                return null;
             }
-        ]
-    };
-}
+        }
+
+        function getTodayStr() {
+            const d = new Date();
+            return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+        }
+
+        function getNowTimeStr() {
+            return new Date().toLocaleTimeString('lo-LA', { hour: '2-digit', minute: '2-digit' });
+        }
+
+        function shiftDayIso(offsetDays) {
+            const d = new Date();
+            d.setDate(d.getDate() + offsetDays);
+            return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+        }
+
+        function convertMoney(amount, fromCurr, toCurr) {
+            const f = String(fromCurr || 'LAK').toUpperCase();
+            const t = String(toCurr || 'LAK').toUpperCase();
+            const val = Number(amount || 0);
+            if (f === t) return val;
+            const rFrom = RATE_TO_LAK[f] || 1;
+            const rTo = RATE_TO_LAK[t] || 1;
+            return (val * rFrom) / rTo;
+        }
+
+        function convertToUsd(amount, curr = bankState.currency) {
+            return convertMoney(amount, curr, 'USD');
+        }
+
+        function convertFromUsd(amountUsd, curr = bankState.currency) {
+            return convertMoney(amountUsd, 'USD', curr);
+        }
+
+        function getDailyLimitForCurrency(curr = 'LAK', state = null) {
+            const code = String(curr || 'LAK').toUpperCase();
+            if (state && state.dailyLimits && Number(state.dailyLimits[code]) > 0) {
+                return Number(state.dailyLimits[code]);
+            }
+            if (DEFAULT_DAILY_LIMITS[code]) {
+                return DEFAULT_DAILY_LIMITS[code];
+            }
+            const limitUsd = (state && Number(state.dailyLimitUsd)) || 1000;
+            return convertFromUsd(limitUsd, code);
+        }
+
+        function createInitialBankState() {
+            const today = getTodayStr();
+            const nowTime = getNowTimeStr();
+            const sess = getActiveCustomerSession();
+            const ownerLabel = (sess && sess.customerName) ? String(sess.customerName).trim() : 'Vongvilay SAISATHONE';
+            const primaryAccNum = (sess && sess.accountId) ? String(sess.accountId).trim() : '99922256';
+            const secondaryAccNum = primaryAccNum === '101681688' ? '99922256' : '101681688';
+
+            return {
+                ownerName: ownerLabel,
+                currency: 'LAK',
+                activeSection: 'overview',
+                selectedAccountId: primaryAccNum,
+                dailyLimitUsd: convertToUsd(DEFAULT_DAILY_LIMITS.LAK, 'LAK'),
+                dailyLimits: { ...DEFAULT_DAILY_LIMITS },
+                dailyUsedUsd: 0,
+                dailyUsedByAccountLak: {},
+                dailyUsageDate: today,
+                cardSettings: {
+                    holder: ownerLabel,
+                    maskedNumber: '4532 •••• •••• 8894',
+                    fullNumber: '4532 8819 0421 8894',
+                    expiryCvv: '12/29 • 742',
+                    maskedExpiryCvv: '12/29 • •••',
+                    unmasked: false,
+                    frozen: false,
+                    onlineEnabled: true,
+                    alertsEnabled: true
+                },
+                accounts: [
+                    { id: primaryAccNum, name: ownerLabel, subLabel: 'Primary Account', accNumber: primaryAccNum, balanceUsd: 0, frozen: false, accent: 'cyan' },
+                    { id: secondaryAccNum, name: ownerLabel, subLabel: 'Secondary Account', accNumber: secondaryAccNum, balanceUsd: 0, frozen: false, accent: 'emerald' }
+                ],
+                recipients: [
+                    { id: 'rec_1', name: 'ສົມໃຈ ວົງສະຫວັນ', accNumber: '010-12-7738190', tag: 'ໝູ່ / ເພື່ອນຮ່ວມງານ' },
+                    { id: 'rec_2', name: 'ຄຳພັນ ໄຊຍະສິດ', accNumber: '020-15-6620118', tag: 'ຄອບຄົວ' }
+                ],
+                transactions: [
+                    {
+                        id: 'tx_demo_1',
+                        kind: 'in',
+                        fromAccountId: 'EXTERNAL',
+                        toAccountId: primaryAccNum,
+                        timestamp: Date.now() - 3600000,
+                        title: `ຮັບເງິນເຂົ້າບັນຊີ ${primaryAccNum}`,
+                        category: 'ລາຍຮັບ/ເງິນເດືອນ',
+                        accountName: primaryAccNum,
+                        amountUsd: 100,
+                        note: 'ຍອດຕົວຢ່າງເລີ່ມຕົ້ນ',
+                        date: today,
+                        time: nowTime,
+                        status: 'ສຳເລັດ'
+                    }
+                ]
+            };
+        }
+
         let bankState = createInitialBankState();
 
         const DEFAULT_GAS_URL = 'https://script.google.com/macros/s/AKfycbwr8hX_Oihm8QJcoUOU3-bNfzpS0vkoE54ZnK_xfsddCh2fSFzwQ6TbhL5vlaprl5lR/exec';
@@ -818,7 +836,7 @@ function createInitialBankState() {
 
         async function gasPost(payload) {
             const url = (bankState.gasUrl || DEFAULT_GAS_URL).trim();
-            if (!url) throw new Error('Chưa cấu hình Apps Script URL');
+            if (!url) throw new Error('ຍັງບໍ່ໄດ້ຕັ້ງຄ່າ Apps Script URL');
             const res = await fetch(url, {
                 method: 'POST',
                 headers: { 'Content-Type': 'text/plain;charset=utf-8' },
@@ -832,6 +850,38 @@ function createInitialBankState() {
             const data = await res.json();
             if (!data.ok) throw new Error(data.error || 'Apps Script Error');
             return data;
+        }
+
+        function recomputeTodayUsedFromState() {
+            const today = getTodayStr();
+            const activeAcc = bankState.accounts.find(a => a.id === bankState.selectedAccountId) || bankState.accounts[0];
+            const activeAccNum = activeAcc ? String(activeAcc.accNumber || activeAcc.id).trim() : '';
+
+            if (
+                bankState.dailyUsedByAccountLak &&
+                activeAccNum &&
+                bankState.dailyUsedByAccountLak[activeAccNum] !== undefined
+            ) {
+                bankState.dailyUsedUsd = convertToUsd(Number(bankState.dailyUsedByAccountLak[activeAccNum]) || 0, 'LAK');
+                bankState.dailyUsageDate = today;
+                return;
+            }
+
+            // ຄິດໄລ່ສຳຮອງຈາກລາຍການທຸລະກຳໃນມື້ນີ້ຂອງບັນຊີຫຼັກ (ຖ້າ Apps Script ຍັງບໍ່ສົ່ງ dailyUsedByAccountLak)
+            let spentTodayUsd = 0;
+            bankState.transactions.forEach(tx => {
+                if (tx.date !== today) return;
+                const status = String(tx.status || '').trim();
+                if (status === 'ປະຕິເສດ' || status === 'ລໍຖ້າອະນຸມັດ') return;
+                const fromId = String(tx.fromAccountId || '').trim();
+                const isOutgoing = (tx.kind === 'transfer' || tx.kind === 'out' || tx.kind === 'qr') &&
+                    (!activeAccNum || fromId === activeAccNum);
+                if (isOutgoing) {
+                    spentTodayUsd += Number(tx.amountUsd || 0);
+                }
+            });
+            bankState.dailyUsedUsd = Math.max(0, spentTodayUsd);
+            bankState.dailyUsageDate = today;
         }
 
         async function syncBankWithAppsScript(silent = true) {
@@ -850,10 +900,29 @@ function createInitialBankState() {
                 const data = await res.json();
                 if (!data || !data.ok) return;
 
-                if (data.rates && Number(data.rates.LAK) > 0) {
-                    RATES_PER_USD.LAK = Number(data.rates.LAK);
+                // 1. ອັບເດດອັດຕາແລກປ່ຽນຈາກ Apps Script (CONFIG.RATE_TO_LAK)
+                if (data.rates && typeof data.rates === 'object') {
+                    Object.keys(data.rates).forEach(k => {
+                        const rateVal = Number(data.rates[k]);
+                        if (rateVal > 0) {
+                            RATE_TO_LAK[k.toUpperCase()] = rateVal;
+                        }
+                    });
                 }
 
+                // 2. ດຶງວົງເງິນໂອນຕໍ່ມື້ຈາກ Apps Script (CONFIG.DAILY_LIMITS)
+                const serverLimits = data.dailyLimits || (data.config && data.config.dailyLimits);
+                if (serverLimits && typeof serverLimits === 'object') {
+                    bankState.dailyLimits = {
+                        ...DEFAULT_DAILY_LIMITS,
+                        ...serverLimits
+                    };
+                    const activeCurr = bankState.currency || 'LAK';
+                    const limitInCurr = getDailyLimitForCurrency(activeCurr, bankState);
+                    bankState.dailyLimitUsd = convertToUsd(limitInCurr, activeCurr);
+                }
+
+                // 3. ອັບເດດລາຍຊື່ບັນຊີ ແລະ ຍອດເງິນຈາກ Apps Script
                 const rawAccounts = Array.isArray(data.accounts) ? data.accounts : [];
                 const ownedAccounts = ownerFilter
                     ? rawAccounts.filter(a => normalizeOwnerName(a.ownerName) === ownerFilter)
@@ -864,7 +933,7 @@ function createInitialBankState() {
                     bankState.accounts = ownedAccounts.map((a, idx) => {
                         const accNum = String(a.accountId || '').trim();
                         const accCurr = String(a.currency || 'LAK').toUpperCase();
-                        const balUsd = (Number(a.balance) || 0) / (RATES_PER_USD[accCurr] || 1);
+                        const balUsd = convertMoney(Number(a.balance) || 0, accCurr, 'USD');
                         return {
                             id: accNum,
                             name: String(a.ownerName || accNum).trim(),
@@ -904,6 +973,7 @@ function createInitialBankState() {
                     bankState.accounts.map(a => String(a.accNumber || a.id).trim()).filter(Boolean)
                 );
 
+                // 4. ອັບເດດປະຫວັດທຸລະກຳຈາກ Ledger & Approvals
                 const seenTx = new Set();
                 const cloudTx = [];
 
@@ -919,7 +989,7 @@ function createInitialBankState() {
 
                     seenTx.add(id);
                     const c = String(item.currency || 'LAK').toUpperCase();
-                    const amtUsd = (Number(item.amount) || 0) / (RATES_PER_USD[c] || 1);
+                    const amtUsd = convertMoney(Number(item.amount) || 0, c, 'USD');
                     const ts = Number(item.timestamp) || Date.parse(item.isoTime || '') || Date.now();
                     const dt = new Date(ts);
                     const dateStr = (item.isoTime || '').slice(0, 10) ||
@@ -968,11 +1038,34 @@ function createInitialBankState() {
                         .sort((a, b) => Number(b.timestamp || 0) - Number(a.timestamp || 0));
                 }
 
+                // 5. ດຶງຍອດໂອນອອກໃນມື້ນີ້ຈາກ Apps Script (ຫຼື ຄິດໄລ່ຈາກ Ledger ມື້ນີ້)
+                if (data.dailyUsedByAccountLak && typeof data.dailyUsedByAccountLak === 'object') {
+                    bankState.dailyUsedByAccountLak = data.dailyUsedByAccountLak;
+                } else {
+                    bankState.dailyUsedByAccountLak = {};
+                }
+
+                if (typeof data.dailyUsedLak === 'number' && !isNaN(data.dailyUsedLak) && !data.dailyUsedByAccountLak) {
+                    bankState.dailyUsedUsd = convertToUsd(Number(data.dailyUsedLak), 'LAK');
+                    bankState.dailyUsageDate = getTodayStr();
+                } else {
+                    recomputeTodayUsedFromState();
+                }
+
+                const badgeEl = document.getElementById('cloudSyncBadge');
+                if (badgeEl) {
+                    badgeEl.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span> ຊິ້ງ Apps Script ສຳເລັດ`;
+                }
+
                 saveBankState();
                 renderAllBankUI();
-                if (!silent) showBankToast('ຊິ້ງຂໍ້ມູນບັນຊີຂອງທ່ານສຳເລັດແລ້ວ', '☁️');
+                if (!silent) showBankToast('ຊິ້ງຂໍ້ມູນ ແລະ ວົງເງິນຈາກ Apps Script ສຳເລັດແລ້ວ', '☁️');
             } catch (e) {
                 console.warn('SmartBank cloud sync:', e);
+                const badgeEl = document.getElementById('cloudSyncBadge');
+                if (badgeEl) {
+                    badgeEl.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-amber-400"></span> ໂໝດອອບລາຍ / ລໍຖ້າເຊື່ອມຕໍ່`;
+                }
             }
         }
 
@@ -992,12 +1085,14 @@ function createInitialBankState() {
                         bankState = {
                             ...createInitialBankState(),
                             ...parsed,
+                            dailyLimits: { ...DEFAULT_DAILY_LIMITS, ...(parsed.dailyLimits || {}) },
                             cardSettings: { ...createInitialBankState().cardSettings, ...(parsed.cardSettings || {}) }
                         };
                         const today = getTodayStr();
                         if (bankState.dailyUsageDate !== today) {
                             bankState.dailyUsageDate = today;
                             bankState.dailyUsedUsd = 0;
+                            bankState.dailyUsedByAccountLak = {};
                         }
                         return;
                     }
@@ -1005,14 +1100,6 @@ function createInitialBankState() {
             } catch (e) {}
             bankState = createInitialBankState();
             saveBankState();
-        }
-
-        function convertFromUsd(usdVal, curr = bankState.currency) {
-            return usdVal * (RATES_PER_USD[curr] || 1);
-        }
-
-        function convertToUsd(currVal, curr = bankState.currency) {
-            return currVal / (RATES_PER_USD[curr] || 1);
         }
 
         function formatBankAmount(usdVal, curr = bankState.currency) {
@@ -1281,8 +1368,13 @@ function createInitialBankState() {
         }
 
         function switchCurrencyView(currCode) {
-            if (!RATES_PER_USD[currCode]) return;
+            if (!RATE_TO_LAK[currCode]) return;
             bankState.currency = currCode;
+
+            // ອັບເດດວົງເງິນຕໍ່ມື້ໃຫ້ກົງກັບສະກຸນທີ່ເລືອກຈາກ Apps Script
+            const limitInCurr = getDailyLimitForCurrency(currCode, bankState);
+            bankState.dailyLimitUsd = convertToUsd(limitInCurr, currCode);
+
             saveBankState();
             document.querySelectorAll('.curr-switch').forEach(btn => {
                 const active = btn.dataset.currency === currCode;
@@ -1321,7 +1413,11 @@ function createInitialBankState() {
                 }
             });
 
-            const dailyLimitUsd = Math.max(1, bankState.dailyLimitUsd);
+            // ດຶງວົງເງິນໂອນຕໍ່ມື້ຈາກ bankState.dailyLimits ທີ່ຊິ້ງມາຈາກ Apps Script
+            const curr = bankState.currency || 'LAK';
+            const limitInCurr = getDailyLimitForCurrency(curr, bankState);
+            const dailyLimitUsd = Math.max(0.01, convertToUsd(limitInCurr, curr));
+
             const dailyUsedUsd = Math.max(0, bankState.dailyUsedUsd);
             const dailyRemainingUsd = Math.max(0, dailyLimitUsd - dailyUsedUsd);
             const dailyUsedPct = Math.min(100, (dailyUsedUsd / dailyLimitUsd) * 100);
@@ -1607,6 +1703,7 @@ function createInitialBankState() {
                 btn.addEventListener('click', () => {
                     bankAudio.playClick();
                     bankState.selectedAccountId = btn.dataset.selectacc;
+                    recomputeTodayUsedFromState();
                     saveBankState();
                     renderAllBankUI();
                     showBankToast(`ປ່ຽນບັນຊີຫຼັກເປັນ ${btn.dataset.selectacc} ແລ້ວ`, '🏛️');
@@ -1757,18 +1854,21 @@ function createInitialBankState() {
             const slider = document.getElementById('dailyLimitSlider');
             const curr = bankState.currency || 'LAK';
             const scfg = SLIDER_CONFIG_BY_CURR[curr] || SLIDER_CONFIG_BY_CURR.LAK;
-            const rawConverted = convertFromUsd(bankState.dailyLimitUsd, curr);
-            const curVal = curr === 'USD'
-                ? Math.min(scfg.max, Math.max(scfg.min, Math.round(rawConverted / scfg.step) * scfg.step))
-                : Math.min(scfg.max, Math.max(scfg.min, Math.round(rawConverted / scfg.step) * scfg.step));
+            const limitInCurr = getDailyLimitForCurrency(curr, bankState);
+            const curVal = Math.min(scfg.max, Math.max(scfg.min, Math.round(limitInCurr / scfg.step) * scfg.step));
 
             slider.min = String(scfg.min);
             slider.max = String(scfg.max);
             slider.step = String(scfg.step);
             slider.value = String(curVal);
             document.getElementById('dailyLimitSliderLabel').textContent = formatBankAmount(metrics.dailyLimitUsd);
-            document.getElementById('limitMinHint').textContent = formatBankAmount(convertToUsd(scfg.min, curr));
-            document.getElementById('limitMaxHint').textContent = formatBankAmount(convertToUsd(scfg.max, curr));
+
+            const lakLim = getDailyLimitForCurrency('LAK', bankState);
+            const vndLim = getDailyLimitForCurrency('VND', bankState);
+            const usdLim = getDailyLimitForCurrency('USD', bankState);
+            document.getElementById('limitLakHint').textContent = `${Math.round(lakLim).toLocaleString('en-US')} ₭`;
+            document.getElementById('limitVndHint').textContent = `${Math.round(vndLim).toLocaleString('en-US')} ₫`;
+            document.getElementById('limitUsdHint').textContent = `$${usdLim.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
         }
 
         function renderHistoryRows() {
@@ -1864,6 +1964,11 @@ function createInitialBankState() {
         document.getElementById('btnJumpToQrScanner').addEventListener('click', () => {
             switchBankSection('qr');
             startQrCamera();
+        });
+
+        document.getElementById('btnManualSync').addEventListener('click', () => {
+            bankAudio.playClick();
+            syncBankWithAppsScript(false);
         });
 
         document.getElementById('btnStartQrCamera').addEventListener('click', startQrCamera);
@@ -2101,15 +2206,6 @@ function createInitialBankState() {
             bankState.cardSettings.alertsEnabled = !bankState.cardSettings.alertsEnabled;
             saveBankState();
             renderCardAndSecurityUI(getBankMetrics());
-        });
-
-        document.getElementById('dailyLimitSlider').addEventListener('input', (e) => {
-            const val = parseFloat(e.target.value);
-            const curr = bankState.currency || 'LAK';
-            const fallback = (SLIDER_CONFIG_BY_CURR[curr] || SLIDER_CONFIG_BY_CURR.LAK).defaultVal;
-            bankState.dailyLimitUsd = convertToUsd(isNaN(val) ? fallback : val, curr);
-            saveBankState();
-            renderAllBankUI();
         });
 
         document.getElementById('addRecipientForm').addEventListener('submit', (e) => {
