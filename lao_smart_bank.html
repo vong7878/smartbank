@@ -1131,32 +1131,61 @@
             return qrWorkCanvas;
         }
 
-        async function decodeQrFromImageSource(source, width, height) {
-            if (typeof window.jsQR === 'function' && width > 0 && height > 0) {
-                try {
-                    const maxDim = 900;
-                    const scale = Math.min(1, maxDim / Math.max(width, height));
-                    const cw = Math.max(1, Math.round(width * scale));
-                    const ch = Math.max(1, Math.round(height * scale));
-                    const c = getQrWorkCanvas(cw, ch);
-                    const ctx = c.getContext('2d', { willReadFrequently: true });
-                    ctx.drawImage(source, 0, 0, cw, ch);
-                    const imgData = ctx.getImageData(0, 0, cw, ch);
-                    const code = window.jsQR(imgData.data, cw, ch, { inversionAttempts: 'attemptBoth' });
-                    if (code && code.data) return String(code.data).trim();
-                } catch (e) {}
+ function tryJsQrOnCanvas(canvas) {
+    if (typeof window.jsQR !== 'function') return '';
+    const ctx = canvas.getContext('2d', { willReadFrequently: true });
+    const imgData = ctx.getImageData(0, 0, canvas.width, canvas.height);
+    const code = window.jsQR(imgData.data, canvas.width, canvas.height, {
+        inversionAttempts: 'attemptBoth'
+    });
+    return code && code.data ? String(code.data).trim() : '';
+}
+
+function drawCroppedWhiteBg(source, sx, sy, sw, sh, targetMax = 1200) {
+    const scale = Math.min(1, targetMax / Math.max(sw, sh, 1));
+    const dw = Math.max(1, Math.round(sw * scale));
+    const dh = Math.max(1, Math.round(sh * scale));
+    const c = getQrWorkCanvas(dw, dh);
+    const ctx = c.getContext('2d', { willReadFrequently: true });
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(0, 0, dw, dh);
+    ctx.drawImage(source, sx, sy, sw, sh, 0, 0, dw, dh);
+    return c;
+}
+
+async function decodeQrFromImageSource(source, width, height) {
+    if (!width || !height) return '';
+
+    // 1. ລອງເຕັມຮູບແບບຮອງພື້ນສີຂາວ (ຄວາມລະອຽດສູງສຸດ 1400px)
+    const fullCanvas = drawCroppedWhiteBg(source, 0, 0, width, height, 1400);
+    const hitFull = tryJsQrOnCanvas(fullCanvas);
+    if (hitFull) return hitFull;
+
+    // 2. ຖ້າເປັນ screenshot ຫຼື ຮູບໃຫຍ່ ໃຫ້ລອງຄອບສ່ວນກາງ ແລະ ເຄິ່ງຊ້າຍ/ຂວາ (ຊ່ວຍກໍລະນີ QR ນ້ອຍໃນຈໍໃຫຍ່)
+    const crops = [
+        [width * 0.15, height * 0.15, width * 0.7, height * 0.7],
+        [0, 0, width * 0.6, height],
+        [width * 0.4, 0, width * 0.6, height]
+    ];
+    for (const [sx, sy, sw, sh] of crops) {
+        const cropCanvas = drawCroppedWhiteBg(source, sx, sy, sw, sh, 1100);
+        const hitCrop = tryJsQrOnCanvas(cropCanvas);
+        if (hitCrop) return hitCrop;
+    }
+
+    // 3. ສຳຮອງດ້ວຍ BarcodeDetector ຖ້າເບຣົາເຊີຮອງຮັບ
+    if (typeof window.BarcodeDetector === 'function') {
+        try {
+            const detector = new window.BarcodeDetector({ formats: ['qr_code'] });
+            const codes = await detector.detect(source);
+            if (codes && codes.length > 0 && codes[0].rawValue) {
+                return String(codes[0].rawValue).trim();
             }
-            if (typeof window.BarcodeDetector === 'function') {
-                try {
-                    const detector = new window.BarcodeDetector({ formats: ['qr_code'] });
-                    const codes = await detector.detect(source);
-                    if (codes && codes.length > 0 && codes[0].rawValue) {
-                        return String(codes[0].rawValue).trim();
-                    }
-                } catch (e) {}
-            }
-            return '';
-        }
+        } catch (e) {}
+    }
+
+    return '';
+}
 
         function updateQrCameraUi(state, msg) {
             const dot = document.getElementById('qrCamDot');
