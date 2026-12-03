@@ -4,10 +4,10 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>ທະນາຄານ (Lao Smart Bank - Standalone)</title>
+    <title>ທະນາຄານ (Lao Smart Bank - Sheet QR Connected)</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
     <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Lao:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <style>
         * {
@@ -333,19 +333,42 @@
 
         <section id="secQr" class="bank-section hidden grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-5">
             <div class="lg:col-span-6 bank-card neon-emerald rounded-3xl p-4 sm:p-6 flex flex-col items-center">
-                <div class="w-full mb-3">
-                    <h2 class="text-base sm:text-lg font-extrabold text-emerald-300">📲 ຮັບເງິນດ້ວຍ QR (Receive QR)</h2>
-                    <p class="text-xs text-slate-400">ສ້າງ QR ສຳລັບຮັບເງິນເຂົ້າບັນຊີ ໂດຍລະບຸຈຳນນເງິນ ແລະ ບັນທຶກໄດ້</p>
+                <div class="w-full flex flex-wrap items-center justify-between gap-2 mb-3">
+                    <div>
+                        <h2 class="text-base sm:text-lg font-extrabold text-emerald-300">📲 ສ້າງຄິວອາຮັບເງິນຈາກ Sheet (Sheet QR Studio)</h2>
+                        <p class="text-xs text-slate-400">ດຶງບັນຊີຈາກ Google Sheet (Accounts) ຜ່ານ Apps Script ແລ້ວສ້າງ QR ທັນທີ</p>
+                    </div>
+                    <span id="qrSheetSourceBadge" class="px-2.5 py-1 rounded-full text-[10px] font-extrabold bg-emerald-500/15 text-emerald-300 border border-emerald-400/35">
+                        Sheet: 0 ບັນຊີ
+                    </span>
                 </div>
 
                 <div class="w-full space-y-3 mb-4">
+                    <div class="bg-slate-950/80 border border-emerald-500/25 rounded-2xl p-3 space-y-2">
+                        <div class="flex items-center justify-between gap-2">
+                            <label for="qrSheetAccountSelect" class="text-xs font-extrabold text-emerald-300">1. ເລືອກບັນຊີຈາກ Google Sheet</label>
+                            <button type="button" id="btnFetchQrFromSheet" class="btn-press px-2.5 py-1 rounded-lg bg-emerald-500/20 hover:bg-emerald-500/35 border border-emerald-400/50 text-[11px] font-extrabold text-emerald-200">
+                                🔄 ດຶງຈາກ Sheet
+                            </button>
+                        </div>
+                        <select id="qrSheetAccountSelect" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-xs sm:text-sm font-bold text-white focus:outline-none focus:border-emerald-400"></select>
+
+                        <div class="flex gap-2 pt-0.5">
+                            <input id="qrSheetSearchInput" type="text" placeholder="ຄົ້ນຫາເລກບັນຊີ ຫຼື ຊື່ບັນຊີໃນ Sheet..." class="flex-1 bg-slate-900 border border-slate-700 rounded-xl px-3 py-1.5 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-emerald-400">
+                            <button type="button" id="btnLookupQrSheet" class="btn-press px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-xs font-bold text-cyan-200 shrink-0">
+                                🔍 ຄົ້ນຫາ
+                            </button>
+                        </div>
+                    </div>
+
                     <div>
-                        <label for="qrRecvAccount" class="block text-xs font-bold text-slate-300 mb-1">ບັນຊີຮັບເງິນ</label>
+                        <label for="qrRecvAccount" class="block text-xs font-bold text-slate-300 mb-1">2. ບັນຊີທີ່ໃຊ້ສ້າງ QR (ຊິ້ງກັບບັນຊີຫຼັກ / Sheet)</label>
                         <select id="qrRecvAccount" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-xs sm:text-sm font-bold text-white focus:outline-none focus:border-emerald-400"></select>
                     </div>
+
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                         <div>
-                            <label for="qrRecvAmount" class="block text-xs font-bold text-slate-300 mb-1">ຈຳນວນເງິນຮັບ (<span class="curr-code-label">LAK</span>)</label>
+                            <label for="qrRecvAmount" class="block text-xs font-bold text-slate-300 mb-1">ຈຳນວນເງິນຮັບ (<span id="qrRecvCurrLabel" class="curr-code-label">LAK</span>)</label>
                             <input id="qrRecvAmount" type="number" step="any" min="0" placeholder="0 (ບໍ່ລະບຸກໍໄດ້)" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-xs sm:text-sm font-bold text-white focus:outline-none focus:border-emerald-400">
                         </div>
                         <div>
@@ -355,13 +378,23 @@
                     </div>
                 </div>
 
-              <div class="bg-slate-950 border-2 border-emerald-400/50 rounded-3xl p-4 flex flex-col items-center w-full max-w-[260px]">
-    <canvas id="receiveQrCanvas" width="196" height="196" class="rounded-xl bg-white p-1.5"></canvas>
-    <div id="qrRecvCaption" class="mt-2.5 text-center text-xs font-bold text-emerald-200">LAO SMART BANK QR</div>
-    <div id="qrRecvPayloadText" class="text-[10px] text-slate-400 font-mono truncate max-w-full mt-0.5"></div>
-</div>
+                <div class="bg-slate-950 border-2 border-emerald-400/50 rounded-3xl p-4 flex flex-col items-center w-full max-w-[270px]">
+                    <canvas id="receiveQrCanvas" width="196" height="196" class="rounded-xl bg-white p-1.5"></canvas>
+                    <div id="qrRecvOwnerName" class="mt-2.5 text-center text-xs font-extrabold text-white">LAO SMART BANK</div>
+                    <div id="qrRecvCaption" class="mt-0.5 text-center text-xs font-bold text-emerald-300">ບັນຊີ • ບໍ່ລະບຸຍອດ</div>
+                    <div id="qrRecvPayloadText" class="text-[10px] text-slate-400 font-mono truncate max-w-full mt-1"></div>
+                </div>
 
-                <button type="button" id="btnSimReceiveScan" class="btn-press mt-4 w-full max-w-[260px] py-2.5 px-4 rounded-2xl bg-emerald-400 hover:bg-emerald-300 text-slate-950 font-extrabold text-xs sm:text-sm shadow-lg">
+                <div class="flex flex-wrap gap-2 mt-4 w-full max-w-[270px]">
+                    <button type="button" id="btnCopyQrPayload" class="btn-press flex-1 py-2 px-3 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-xs font-bold text-cyan-200">
+                        📋 ຄັດລອກ QR
+                    </button>
+                    <button type="button" id="btnDownloadQrPng" class="btn-press flex-1 py-2 px-3 rounded-xl bg-cyan-500/20 hover:bg-cyan-500/35 border border-cyan-400/50 text-xs font-extrabold text-cyan-200">
+                        ⬇️ ບັນທຶກ PNG
+                    </button>
+                </div>
+
+                <button type="button" id="btnSimReceiveScan" class="btn-press mt-2.5 w-full max-w-[270px] py-2.5 px-4 rounded-2xl bg-emerald-400 hover:bg-emerald-300 text-slate-950 font-extrabold text-xs sm:text-sm shadow-lg">
                     📥 ຈຳລອງມີຄົນສະແກນໂອນເຂົ້າ QR ນີ້
                 </button>
             </div>
@@ -371,7 +404,6 @@
                     <h2 class="text-base sm:text-lg font-extrabold text-cyan-300 mb-1">📷 ກ້ອງສະແກນ QR ເພື່ອໂອນເງິນ &amp; ຈ່າຍບິນ</h2>
                     <p class="text-xs text-slate-400 mb-3">ເປີດກ້ອງສະແກນ QR ຜູ້ຮັບເພື່ອໂອນເງິນທັນທີ ຫຼື ອັບໂຫຼດຮູບ QR ຈາກເຄື່ອງ</p>
 
-                    <!-- ກ້ອງສະແກນ QR ສົດ (Live Camera Scanner) -->
                     <div class="bg-slate-950/90 border border-cyan-500/35 rounded-2xl p-3 mb-4 space-y-2.5">
                         <div class="flex flex-wrap items-center justify-between gap-2">
                             <span id="qrCameraStatusBadge" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-bold bg-slate-800 text-slate-300">
@@ -643,7 +675,7 @@
             window._bankToastTimer = setTimeout(() => el.classList.add('hidden'), 2800);
         }
 
-        function copyToClipboardSafe(txt, msg = 'ຄັດລອກເລກບັນຊີສຳເລັດແລ້ວ!') {
+        function copyToClipboardSafe(txt, msg = 'ຄັດລອກສຳເລັດແລ້ວ!') {
             try {
                 if (navigator.clipboard && navigator.clipboard.writeText) {
                     navigator.clipboard.writeText(txt).catch(() => legacyCopy(txt));
@@ -672,7 +704,6 @@
         const AUTH_SESSION_KEY = 'lao_smart_bank_customer_session_v1';
         const AUTH_ROOM_KEY = 'lao_smart_bank_active_room_v1';
 
-        // ອັດຕາແລກປ່ຽນ: 1 ຫົວໜ່ວຍສະກຸນເງິນ = ຈັກ LAK (ຊິ້ງຈາກ CONFIG.RATE_TO_LAK ໃນ Apps Script)
         const RATE_TO_LAK = {
             LAK: 1,
             USD: 22500,
@@ -681,7 +712,6 @@
             EUR: 24500
         };
 
-        // ຄ່າເລີ່ມຕົ້ນກ່ອນຊິ້ງຈາກ Apps Script (ຈະຖືກອັບເດດທັນທີຈາກ data.dailyLimits)
         const DEFAULT_DAILY_LIMITS = {
             LAK: 22400000,
             VND: 25800000,
@@ -691,7 +721,9 @@
         const CURRENCY_INFO = {
             LAK: { symbol: '₭', code: 'LAK' },
             USD: { symbol: '$', code: 'USD' },
-            VND: { symbol: '₫', code: 'VND' }
+            VND: { symbol: '₫', code: 'VND' },
+            THB: { symbol: '฿', code: 'THB' },
+            EUR: { symbol: '€', code: 'EUR' }
         };
 
         const SLIDER_CONFIG_BY_CURR = {
@@ -699,6 +731,13 @@
             VND: { min: 100000, max: 100000000, step: 100000, defaultVal: 25800000 },
             USD: { min: 10, max: 5000, step: 10, defaultVal: 1000 }
         };
+
+        const DEFAULT_GAS_URL = 'https://script.google.com/macros/s/AKfycbwr8hX_Oihm8QJcoUOU3-bNfzpS0vkoE54ZnK_xfsddCh2fSFzwQ6TbhL5vlaprl5lR/exec';
+        const DEFAULT_ROOM = 'MAIN';
+
+        // ເກັບບັນຊີທີ່ດຶງມາຈາກ Google Sheet (Sheet: Accounts) ໂດຍກົງສຳລັບໜ້າສ້າງຄິວອາ
+        let sheetQrAccounts = [];
+        let selectedSheetQrAccId = '';
 
         function normalizeOwnerName(name) {
             return String(name || '').trim().toLowerCase().replace(/\s+/g, ' ');
@@ -746,6 +785,18 @@
             return convertMoney(amountUsd, 'USD', curr);
         }
 
+        function formatExactCurrencyAmount(amount, curr = 'LAK') {
+            const code = String(curr || 'LAK').toUpperCase();
+            const sym = (CURRENCY_INFO[code] && CURRENCY_INFO[code].symbol) || '';
+            const num = Number(amount || 0);
+            const sign = num < 0 ? '-' : '';
+            const abs = Math.abs(num);
+            if (code === 'USD' || code === 'EUR') {
+                return `${sign}${sym}${abs.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+            }
+            return `${sign}${Math.round(abs).toLocaleString('en-US')} ${sym}`.trim();
+        }
+
         function getDailyLimitForCurrency(curr = 'LAK', state = null) {
             const code = String(curr || 'LAK').toUpperCase();
             if (state && state.dailyLimits && Number(state.dailyLimits[code]) > 0) {
@@ -776,6 +827,8 @@
                 dailyUsedUsd: 0,
                 dailyUsedByAccountLak: {},
                 dailyUsageDate: today,
+                gasUrl: DEFAULT_GAS_URL,
+                roomCode: DEFAULT_ROOM,
                 cardSettings: {
                     holder: ownerLabel,
                     maskedNumber: '4532 •••• •••• 8894',
@@ -788,8 +841,8 @@
                     alertsEnabled: true
                 },
                 accounts: [
-                    { id: primaryAccNum, name: ownerLabel, subLabel: 'Primary Account', accNumber: primaryAccNum, balanceUsd: 0, frozen: false, accent: 'cyan' },
-                    { id: secondaryAccNum, name: ownerLabel, subLabel: 'Secondary Account', accNumber: secondaryAccNum, balanceUsd: 0, frozen: false, accent: 'emerald' }
+                    { id: primaryAccNum, name: ownerLabel, subLabel: 'Primary Account', accNumber: primaryAccNum, balanceUsd: 0, frozen: false, accent: 'cyan', currency: 'LAK', nativeBalance: 0 },
+                    { id: secondaryAccNum, name: ownerLabel, subLabel: 'Secondary Account', accNumber: secondaryAccNum, balanceUsd: 0, frozen: false, accent: 'emerald', currency: 'LAK', nativeBalance: 0 }
                 ],
                 recipients: [
                     { id: 'rec_1', name: 'ສົມໃຈ ວົງສະຫວັນ', accNumber: '010-12-7738190', tag: 'ໝູ່ / ເພື່ອນຮ່ວມງານ' },
@@ -816,9 +869,6 @@
         }
 
         let bankState = createInitialBankState();
-
-        const DEFAULT_GAS_URL = 'https://script.google.com/macros/s/AKfycbwr8hX_Oihm8QJcoUOU3-bNfzpS0vkoE54ZnK_xfsddCh2fSFzwQ6TbhL5vlaprl5lR/exec';
-        const DEFAULT_ROOM = 'MAIN';
 
         function getActiveRoomCode() {
             const sess = getActiveCustomerSession();
@@ -853,6 +903,88 @@
             return data;
         }
 
+        // ດຶງບັນຊີທັງໝົດຈາກ Google Sheet (ຜ່ານ action=state / action=lookup) ສຳລັບສ້າງຄິວອາ
+        async function fetchSheetAccountsForQr(queryText = '', showFeedback = false) {
+            const url = (bankState.gasUrl || DEFAULT_GAS_URL).trim();
+            const room = getActiveRoomCode();
+            if (!url) return [];
+
+            try {
+                const q = String(queryText || '').trim();
+                const endpoint = q
+                    ? `${url}?action=lookup&room=${encodeURIComponent(room)}&q=${encodeURIComponent(q)}&_t=${Date.now()}`
+                    : `${url}?action=state&room=${encodeURIComponent(room)}&since=0&_t=${Date.now()}`;
+
+                const res = await fetch(endpoint);
+                const data = await res.json();
+                if (!data || !data.ok) {
+                    throw new Error((data && data.error) || 'ບໍ່ສາມາດດຶງຂໍ້ມູນຈາກ Sheet ໄດ້');
+                }
+
+                if (data.rates && typeof data.rates === 'object') {
+                    Object.keys(data.rates).forEach(k => {
+                        const rateVal = Number(data.rates[k]);
+                        if (rateVal > 0) RATE_TO_LAK[k.toUpperCase()] = rateVal;
+                    });
+                }
+
+                const rawList = Array.isArray(data.accounts) ? data.accounts : [];
+                sheetQrAccounts = rawList.map(a => ({
+                    accountId: String(a.accountId || '').trim(),
+                    ownerName: String(a.ownerName || a.accountId || '').trim(),
+                    currency: String(a.currency || 'LAK').trim().toUpperCase(),
+                    balance: Number(a.balance || 0),
+                    status: String(a.status || 'ACTIVE').trim().toUpperCase(),
+                    room: String(a.room || room).trim().toUpperCase()
+                })).filter(a => a.accountId);
+
+                if (!selectedSheetQrAccId && sheetQrAccounts.length > 0) {
+                    const matchSel = sheetQrAccounts.find(x => x.accountId === bankState.selectedAccountId);
+                    selectedSheetQrAccId = matchSel ? matchSel.accountId : sheetQrAccounts[0].accountId;
+                }
+
+                renderSheetQrSelector();
+                renderReceiveQrCanvas();
+
+                if (showFeedback) {
+                    showBankToast(`ດຶງຂໍ້ມູນ ${sheetQrAccounts.length} ບັນຊີຈາກ Google Sheet (${room}) ແລ້ວ`, '📑');
+                }
+                return sheetQrAccounts;
+            } catch (err) {
+                console.warn('fetchSheetAccountsForQr error:', err);
+                if (showFeedback) {
+                    showBankToast('ດຶງຂໍ້ມູນຈາກ Sheet ບໍ່ສຳເລັດ: ' + err.message, '⚠️', true);
+                }
+                return sheetQrAccounts;
+            }
+        }
+
+        function renderSheetQrSelector() {
+            const badge = document.getElementById('qrSheetSourceBadge');
+            const sel = document.getElementById('qrSheetAccountSelect');
+            if (!sel) return;
+
+            if (badge) {
+                badge.textContent = `Sheet: ${sheetQrAccounts.length} ບັນຊີ`;
+            }
+
+            if (!sheetQrAccounts.length) {
+                sel.innerHTML = `<option value="">-- ຍັງບໍ່ມີບັນຊີໃນ Sheet (ກົດ ດຶງຈາກ Sheet) --</option>`;
+                return;
+            }
+
+            const exists = sheetQrAccounts.some(x => x.accountId === selectedSheetQrAccId);
+            if (!exists) {
+                selectedSheetQrAccId = sheetQrAccounts[0].accountId;
+            }
+
+            sel.innerHTML = sheetQrAccounts.map(a => {
+                const balText = formatExactCurrencyAmount(a.balance, a.currency);
+                const stTag = a.status === 'FROZEN' ? ' [FROZEN]' : '';
+                return `<option value="${a.accountId}" ${a.accountId === selectedSheetQrAccId ? 'selected' : ''}>${a.accountId} • ${a.ownerName} (${balText} • ${a.currency})${stTag}</option>`;
+            }).join('');
+        }
+
         function recomputeTodayUsedFromState() {
             const today = getTodayStr();
             const activeAcc = bankState.accounts.find(a => a.id === bankState.selectedAccountId) || bankState.accounts[0];
@@ -868,7 +1000,6 @@
                 return;
             }
 
-            // ຄິດໄລ່ສຳຮອງຈາກລາຍການທຸລະກຳໃນມື້ນີ້ຂອງບັນຊີຫຼັກ (ຖ້າ Apps Script ຍັງບໍ່ສົ່ງ dailyUsedByAccountLak)
             let spentTodayUsd = 0;
             bankState.transactions.forEach(tx => {
                 if (tx.date !== today) return;
@@ -901,7 +1032,6 @@
                 const data = await res.json();
                 if (!data || !data.ok) return;
 
-                // 1. ອັບເດດອັດຕາແລກປ່ຽນຈາກ Apps Script (CONFIG.RATE_TO_LAK)
                 if (data.rates && typeof data.rates === 'object') {
                     Object.keys(data.rates).forEach(k => {
                         const rateVal = Number(data.rates[k]);
@@ -911,7 +1041,6 @@
                     });
                 }
 
-                // 2. ດຶງວົງເງິນໂອນຕໍ່ມື້ຈາກ Apps Script (CONFIG.DAILY_LIMITS)
                 const serverLimits = data.dailyLimits || (data.config && data.config.dailyLimits);
                 if (serverLimits && typeof serverLimits === 'object') {
                     bankState.dailyLimits = {
@@ -923,8 +1052,18 @@
                     bankState.dailyLimitUsd = convertToUsd(limitInCurr, activeCurr);
                 }
 
-                // 3. ອັບເດດລາຍຊື່ບັນຊີ ແລະ ຍອດເງິນຈາກ Apps Script
                 const rawAccounts = Array.isArray(data.accounts) ? data.accounts : [];
+                if (rawAccounts.length > 0) {
+                    sheetQrAccounts = rawAccounts.map(a => ({
+                        accountId: String(a.accountId || '').trim(),
+                        ownerName: String(a.ownerName || a.accountId || '').trim(),
+                        currency: String(a.currency || 'LAK').trim().toUpperCase(),
+                        balance: Number(a.balance || 0),
+                        status: String(a.status || 'ACTIVE').trim().toUpperCase(),
+                        room: String(a.room || room).trim().toUpperCase()
+                    })).filter(a => a.accountId);
+                }
+
                 const ownedAccounts = ownerFilter
                     ? rawAccounts.filter(a => normalizeOwnerName(a.ownerName) === ownerFilter)
                     : rawAccounts;
@@ -934,13 +1073,16 @@
                     bankState.accounts = ownedAccounts.map((a, idx) => {
                         const accNum = String(a.accountId || '').trim();
                         const accCurr = String(a.currency || 'LAK').toUpperCase();
-                        const balUsd = convertMoney(Number(a.balance) || 0, accCurr, 'USD');
+                        const nativeBal = Number(a.balance) || 0;
+                        const balUsd = convertMoney(nativeBal, accCurr, 'USD');
                         return {
                             id: accNum,
                             name: String(a.ownerName || accNum).trim(),
                             subLabel: `${accCurr} • ${a.room || room}`,
                             accNumber: accNum,
                             balanceUsd: balUsd,
+                            currency: accCurr,
+                            nativeBalance: nativeBal,
                             frozen: String(a.status || '').toUpperCase() === 'FROZEN',
                             accent: accents[idx % accents.length]
                         };
@@ -959,6 +1101,8 @@
                         subLabel: `LAK • ${room}`,
                         accNumber: newAccId,
                         balanceUsd: 0,
+                        currency: 'LAK',
+                        nativeBalance: 0,
                         frozen: false,
                         accent: 'cyan'
                     }];
@@ -974,7 +1118,6 @@
                     bankState.accounts.map(a => String(a.accNumber || a.id).trim()).filter(Boolean)
                 );
 
-                // 4. ອັບເດດປະຫວັດທຸລະກຳຈາກ Ledger & Approvals
                 const seenTx = new Set();
                 const cloudTx = [];
 
@@ -1039,7 +1182,6 @@
                         .sort((a, b) => Number(b.timestamp || 0) - Number(a.timestamp || 0));
                 }
 
-                // 5. ດຶງຍອດໂອນອອກໃນມື້ນີ້ຈາກ Apps Script (ຫຼື ຄິດໄລ່ຈາກ Ledger ມື້ນີ້)
                 if (data.dailyUsedByAccountLak && typeof data.dailyUsedByAccountLak === 'object') {
                     bankState.dailyUsedByAccountLak = data.dailyUsedByAccountLak;
                 } else {
@@ -1117,7 +1259,6 @@
         let historyFilterKind = 'all';
         let pendingTransferPayload = null;
 
-        // ຈັດການກ້ອງສະແກນ QR ເພື່ອໂອນເງິນ (jsQR + BarcodeDetector)
         let qrCameraStream = null;
         let qrScanLoopId = null;
         let qrFacingMode = 'environment';
@@ -1126,34 +1267,6 @@
         let qrWorkCanvas = null;
 
         function getQrWorkCanvas(w, h) {
-            if (!qrWorkCanvas) qrWorkCanvas = document.createElement('canvas');
-            if (qrWorkCanvas.width !== w) qrWorkCanvas.width = w;
-            if (qrWorkCanvas.height !== h) qrWorkCanvas.height = h;
-            return qrWorkCanvas;
-        }
-
- function tryJsQrOnCanvas(canvas) {
-    if (typeof window.jsQR !== 'function') return '';
-    const ctx = canvas.getContext('2d', { willReadFrequently: true });
-    const imgData = ctx.getImageData(0, 0, canvas.width, canvas.height);
-    const code = window.jsQR(imgData.data, canvas.width, canvas.height, {
-        inversionAttempts: 'attemptBoth'
-    });
-    return code && code.data ? String(code.data).trim() : '';
-}
-
-function drawCroppedWhiteBg(source, sx, sy, sw, sh, targetMax = 1200) {
-    const scale = Math.min(1, targetMax / Math.max(sw, sh, 1));
-    const dw = Math.max(1, Math.round(sw * scale));
-    const dh = Math.max(1, Math.round(sh * scale));
-    const c = getQrWorkCanvas(dw, dh);
-    const ctx = c.getContext('2d', { willReadFrequently: true });
-    ctx.fillStyle = '#ffffff';
-    ctx.fillRect(0, 0, dw, dh);
-    ctx.drawImage(source, sx, sy, sw, sh, 0, 0, dw, dh);
-    return c;
-}
-function getQrWorkCanvas(w, h) {
             if (!qrWorkCanvas) qrWorkCanvas = document.createElement('canvas');
             if (qrWorkCanvas.width !== w) qrWorkCanvas.width = w;
             if (qrWorkCanvas.height !== h) qrWorkCanvas.height = h;
@@ -1185,12 +1298,10 @@ function getQrWorkCanvas(w, h) {
         async function decodeQrFromImageSource(source, width, height) {
             if (!width || !height) return '';
 
-            // 1. ລອງເຕັມຮູບແບບຮອງພື້ນສີຂາວ
             const fullCanvas = drawCroppedWhiteBg(source, 0, 0, width, height, 1400);
             const hitFull = tryJsQrOnCanvas(fullCanvas);
             if (hitFull) return hitFull;
 
-            // 2. ລອງຄອບຫຼາຍມຸມ (ກາງ, ຊ້າຍ, ຂວາ) ສຳລັບຮູບ Screenshot ຫຼື ຮູບທີ່ມີ QR ຢູ່ສ່ວນໃດໜຶ່ງ
             const crops = [
                 [width * 0.1, height * 0.1, width * 0.8, height * 0.8],
                 [0, 0, width * 0.65, height],
@@ -1202,7 +1313,6 @@ function getQrWorkCanvas(w, h) {
                 if (hitCrop) return hitCrop;
             }
 
-            // 3. ສຳຮອງດ້ວຍ BarcodeDetector
             if (typeof window.BarcodeDetector === 'function') {
                 try {
                     const detector = new window.BarcodeDetector({ formats: ['qr_code'] });
@@ -1214,6 +1324,26 @@ function getQrWorkCanvas(w, h) {
             }
 
             return '';
+        }
+
+        function scanUploadedQrImage(file) {
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = (ev) => {
+                const img = new Image();
+                img.onload = async () => {
+                    const found = await decodeQrFromImageSource(img, img.naturalWidth || img.width, img.naturalHeight || img.height);
+                    if (found) {
+                        handleScannedQrForTransfer(found);
+                    } else {
+                        showBankToast('ບໍ່ພົບ QR Code ໃນຮູບທີ່ອັບໂຫຼດ ກະລຸນາລອງຮູບໃໝ່', '🖼️', true);
+                    }
+                };
+                img.onerror = () => showBankToast('ບໍ່ສາມາດເປີດໄຟລ໌ຮູບພາບໄດ້', '⚠️', true);
+                img.src = String(ev.target && ev.target.result || '');
+            };
+            reader.onerror = () => showBankToast('ອ່ານໄຟລ໌ຮູບພາບບໍ່ສຳເລັດ', '⚠️', true);
+            reader.readAsDataURL(file);
         }
 
         function updateQrCameraUi(state, msg) {
@@ -1261,104 +1391,101 @@ function getQrWorkCanvas(w, h) {
             updateQrCameraUi('stopped', 'ປິດກ້ອງແລ້ວ');
         }
 
-   function parseQrTransferPayload(rawText) {
-    const text = String(rawText || '').trim();
-    const result = { accNumber: '', recipientName: '', amount: '', note: '', raw: text };
-    if (!text) return result;
+        function parseQrTransferPayload(rawText) {
+            const text = String(rawText || '').trim();
+            const result = { accNumber: '', recipientName: '', amount: '', note: '', raw: text };
+            if (!text) return result;
 
-    // 1. ຮູບແບບ LAOSMARTQR|ACC:...|NAME:...|AMT:...|NOTE:...
-    if (text.toUpperCase().startsWith('LAOSMARTQR|')) {
-        text.split('|').forEach(part => {
-            const idx = part.indexOf(':');
-            if (idx === -1) return;
-            const k = part.slice(0, idx).trim().toUpperCase();
-            const v = part.slice(idx + 1).trim();
-            if (k === 'ACC') result.accNumber = v;
-            else if (k === 'NAME' || k === 'ACCOUNT_NAME' || k === 'OWNER') result.recipientName = v;
-            else if (k === 'AMT' || k === 'AMOUNT') {
-                const numMatch = v.replace(/,/g, '').match(/[\d.]+/);
-                if (numMatch && parseFloat(numMatch[0]) > 0) result.amount = numMatch[0];
-            } else if ((k === 'NOTE' || k === 'MEMO' || k === 'MSG' || k === 'CONTENT') && v && v !== 'ບໍ່ລະບຸຍອດ') {
-                result.note = v;
+            if (text.toUpperCase().startsWith('LAOSMARTQR|')) {
+                text.split('|').forEach(part => {
+                    const idx = part.indexOf(':');
+                    if (idx === -1) return;
+                    const k = part.slice(0, idx).trim().toUpperCase();
+                    const v = part.slice(idx + 1).trim();
+                    if (k === 'ACC') result.accNumber = v;
+                    else if (k === 'NAME' || k === 'ACCOUNT_NAME' || k === 'OWNER') result.recipientName = v;
+                    else if (k === 'AMT' || k === 'AMOUNT') {
+                        const numMatch = v.replace(/,/g, '').match(/[\d.]+/);
+                        if (numMatch && parseFloat(numMatch[0]) > 0) result.amount = numMatch[0];
+                    } else if ((k === 'NOTE' || k === 'MEMO' || k === 'MSG' || k === 'CONTENT') && v && v !== 'ບໍ່ລະບຸຍອດ') {
+                        result.note = v;
+                    }
+                });
+                return result;
             }
-        });
-        return result;
-    }
 
-    // 2. ຮູບແບບ JSON
-    if (text.startsWith('{') && text.endsWith('}')) {
-        try {
-            const obj = JSON.parse(text);
-            result.accNumber = String(obj.acc || obj.account || obj.accNumber || obj.accountId || obj.toAccountId || '').trim();
-            result.recipientName = String(obj.name || obj.accountName || obj.recipientName || obj.ownerName || obj.owner || '').trim();
-            const rawAmt = obj.amount ?? obj.amt;
-            if (rawAmt !== undefined && rawAmt !== null && !isNaN(parseFloat(String(rawAmt).replace(/,/g, ''))) && parseFloat(String(rawAmt).replace(/,/g, '')) > 0) {
-                result.amount = String(parseFloat(String(rawAmt).replace(/,/g, '')));
+            if (text.startsWith('{') && text.endsWith('}')) {
+                try {
+                    const obj = JSON.parse(text);
+                    result.accNumber = String(obj.acc || obj.account || obj.accNumber || obj.accountId || obj.toAccountId || '').trim();
+                    result.recipientName = String(obj.name || obj.accountName || obj.recipientName || obj.ownerName || obj.owner || '').trim();
+                    const rawAmt = obj.amount ?? obj.amt;
+                    if (rawAmt !== undefined && rawAmt !== null && !isNaN(parseFloat(String(rawAmt).replace(/,/g, ''))) && parseFloat(String(rawAmt).replace(/,/g, '')) > 0) {
+                        result.amount = String(parseFloat(String(rawAmt).replace(/,/g, '')));
+                    }
+                    result.note = String(obj.note || obj.memo || obj.content || obj.message || '').trim();
+                    return result;
+                } catch (e) {}
             }
-            result.note = String(obj.note || obj.memo || obj.content || obj.message || '').trim();
+
+            const accMatch = text.match(/(?:ACC|ACCOUNT|ບັນຊີ)[:=\s]*([A-Za-z0-9_-]+)/i);
+            const nameMatch = text.match(/(?:NAME|ACCOUNT_NAME|OWNER|ຊື່ບັນຊີ|ຊື່)[:=\s]*([^|\n]+)/i);
+            const amtMatch = text.match(/(?:AMT|AMOUNT|ຈຳນວນ|ຍອດ)[:=\s]*([\d.,]+)/i);
+            const noteMatch = text.match(/(?:NOTE|MEMO|CONTENT|MSG|ເນື້ອໃນ|ບັນທຶກ)[:=\s]*([^|\n]+)/i);
+
+            if (accMatch) result.accNumber = accMatch[1].trim();
+            if (nameMatch) result.recipientName = nameMatch[1].trim();
+            if (amtMatch) {
+                const cleaned = amtMatch[1].replace(/,/g, '');
+                if (parseFloat(cleaned) > 0) result.amount = cleaned;
+            }
+            if (noteMatch) result.note = noteMatch[1].trim();
+
+            if (!result.accNumber) {
+                const digitsOnly = text.match(/[0-9][0-9-]{3,}/);
+                result.accNumber = digitsOnly ? digitsOnly[0] : '';
+            }
+            if (!result.note) {
+                result.note = text.slice(0, 80);
+            }
+
             return result;
-        } catch (e) {}
-    }
+        }
 
-    // 3. ຮູບແບບ key:value ຫຼື ຂໍ້ຄວາມທົ່ວໄປ
-    const accMatch = text.match(/(?:ACC|ACCOUNT|ບັນຊີ)[:=\s]*([A-Za-z0-9_-]+)/i);
-    const nameMatch = text.match(/(?:NAME|ACCOUNT_NAME|OWNER|ຊື່ບັນຊີ|ຊື່)[:=\s]*([^|\n]+)/i);
-    const amtMatch = text.match(/(?:AMT|AMOUNT|ຈຳນວນ|ຍອດ)[:=\s]*([\d.,]+)/i);
-    const noteMatch = text.match(/(?:NOTE|MEMO|CONTENT|MSG|ເນື້ອໃນ|ບັນທຶກ)[:=\s]*([^|\n]+)/i);
+        function handleScannedQrForTransfer(rawText) {
+            const cleanText = String(rawText || '').trim();
+            const now = Date.now();
+            if (!cleanText || (cleanText === qrLastScannedText && now - qrLastScannedAt < 2500)) return;
+            qrLastScannedText = cleanText;
+            qrLastScannedAt = now;
 
-    if (accMatch) result.accNumber = accMatch[1].trim();
-    if (nameMatch) result.recipientName = nameMatch[1].trim();
-    if (amtMatch) {
-        const cleaned = amtMatch[1].replace(/,/g, '');
-        if (parseFloat(cleaned) > 0) result.amount = cleaned;
-    }
-    if (noteMatch) result.note = noteMatch[1].trim();
+            stopQrCamera();
+            bankAudio.playChime();
 
-    if (!result.accNumber) {
-        const digitsOnly = text.match(/[0-9][0-9-]{3,}/);
-        result.accNumber = digitsOnly ? digitsOnly[0] : '';
-    }
-    if (!result.note) {
-        result.note = text.slice(0, 80);
-    }
+            const parsed = parseQrTransferPayload(cleanText);
+            if (parsed.accNumber) document.getElementById('xferRecipientAcc').value = parsed.accNumber;
+            if (parsed.recipientName) {
+                document.getElementById('xferRecipientName').value = parsed.recipientName;
+            } else if (!document.getElementById('xferRecipientName').value.trim()) {
+                document.getElementById('xferRecipientName').value = `ຜູ້ຮັບ QR (${parsed.accNumber || 'ບັນຊີ'})`;
+            }
+            if (parsed.amount) {
+                document.getElementById('xferAmount').value = parsed.amount;
+            }
+            if (parsed.note) {
+                document.getElementById('xferNote').value = parsed.note;
+            }
 
-    return result;
-}
+            const summaryParts = [
+                parsed.recipientName ? `ຊື່: ${parsed.recipientName}` : '',
+                parsed.accNumber ? `ບັນຊີ: ${parsed.accNumber}` : '',
+                parsed.amount ? `ຍອດ: ${parsed.amount}` : 'ບໍ່ມີຍອດ',
+                parsed.note ? `ເນື້ອໃນ: ${parsed.note}` : ''
+            ].filter(Boolean);
 
-function handleScannedQrForTransfer(rawText) {
-    const cleanText = String(rawText || '').trim();
-    const now = Date.now();
-    if (!cleanText || (cleanText === qrLastScannedText && now - qrLastScannedAt < 2500)) return;
-    qrLastScannedText = cleanText;
-    qrLastScannedAt = now;
-
-    stopQrCamera();
-    bankAudio.playChime();
-
-    const parsed = parseQrTransferPayload(cleanText);
-    if (parsed.accNumber) document.getElementById('xferRecipientAcc').value = parsed.accNumber;
-    if (parsed.recipientName) {
-        document.getElementById('xferRecipientName').value = parsed.recipientName;
-    } else if (!document.getElementById('xferRecipientName').value.trim()) {
-        document.getElementById('xferRecipientName').value = `ຜູ້ຮັບ QR (${parsed.accNumber || 'ບັນຊີ'})`;
-    }
-    if (parsed.amount) {
-        document.getElementById('xferAmount').value = parsed.amount;
-    }
-    if (parsed.note) {
-        document.getElementById('xferNote').value = parsed.note;
-    }
-
-    const summaryParts = [
-        parsed.recipientName ? `ຊື່: ${parsed.recipientName}` : '',
-        parsed.accNumber ? `ບັນຊີ: ${parsed.accNumber}` : '',
-        parsed.amount ? `ຍອດ: ${parsed.amount}` : 'ບໍ່ມີຍອດ',
-        parsed.note ? `ເນື້ອໃນ: ${parsed.note}` : ''
-    ].filter(Boolean);
-
-    switchBankSection('transfer');
-    showBankToast(`ອ່ານ QR ສຳເລັດ • ${summaryParts.join(' | ')}`, '📷');
-}
+            switchBankSection('transfer');
+            showBankToast(`ອ່ານ QR ສຳເລັດ • ${summaryParts.join(' | ')}`, '📷');
+        }
 
         async function startQrCamera() {
             bankAudio.unlock();
@@ -1380,7 +1507,7 @@ function handleScannedQrForTransfer(rawText) {
                 await video.play();
                 updateQrCameraUi('active', 'ກຳລັງສະແກນ QR...');
 
-  const scanFrame = async () => {
+                const scanFrame = async () => {
                     if (!qrCameraStream || video.paused || video.ended) return;
                     if (video.readyState >= 2 && video.videoWidth > 0 && video.videoHeight > 0) {
                         const found = await decodeQrFromImageSource(video, video.videoWidth, video.videoHeight);
@@ -1398,6 +1525,7 @@ function handleScannedQrForTransfer(rawText) {
                 showBankToast('ເປີດກ້ອງບໍ່ໄດ້ ກະລຸນາກວດສອບສິດກ້ອງ ຫຼື ອັບໂຫຼດຮູບ QR', '📷', true);
             }
         }
+
         function switchBankSection(secName) {
             if (secName !== 'qr') {
                 stopQrCamera();
@@ -1424,6 +1552,9 @@ function handleScannedQrForTransfer(rawText) {
                     targetEl.classList.add('grid');
                 }
             }
+            if (secName === 'qr') {
+                fetchSheetAccountsForQr(document.getElementById('qrSheetSearchInput')?.value || '', false);
+            }
             renderAllBankUI();
         }
 
@@ -1431,7 +1562,6 @@ function handleScannedQrForTransfer(rawText) {
             if (!RATE_TO_LAK[currCode]) return;
             bankState.currency = currCode;
 
-            // ອັບເດດວົງເງິນຕໍ່ມື້ໃຫ້ກົງກັບສະກຸນທີ່ເລືອກຈາກ Apps Script
             const limitInCurr = getDailyLimitForCurrency(currCode, bankState);
             bankState.dailyLimitUsd = convertToUsd(limitInCurr, currCode);
 
@@ -1473,7 +1603,6 @@ function handleScannedQrForTransfer(rawText) {
                 }
             });
 
-            // ດຶງວົງເງິນໂອນຕໍ່ມື້ຈາກ bankState.dailyLimits ທີ່ຊິ້ງມາຈາກ Apps Script
             const curr = bankState.currency || 'LAK';
             const limitInCurr = getDailyLimitForCurrency(curr, bankState);
             const dailyLimitUsd = Math.max(0.01, convertToUsd(limitInCurr, curr));
@@ -1791,6 +1920,7 @@ function handleScannedQrForTransfer(rawText) {
             document.getElementById('qrPayAccount').innerHTML = accOptionsHtml;
 
             renderRecipientsList();
+            renderSheetQrSelector();
             renderReceiveQrCanvas();
             renderCardAndSecurityUI(metrics);
             renderHistoryRows();
@@ -1834,299 +1964,77 @@ function handleScannedQrForTransfer(rawText) {
                 });
             });
         }
-// =========================================================================
-// PURE JS QR GENERATOR (ISO/IEC 18004 - ECC LEVEL M, MASK 0)
-// =========================================================================
-const QR_GF_EXP = new Uint8Array(512);
-const QR_GF_LOG = new Uint8Array(256);
-(() => {
-    let x = 1;
-    for (let i = 0; i < 255; i++) {
-        QR_GF_EXP[i] = x;
-        QR_GF_LOG[x] = i;
-        x <<= 1;
-        if (x & 0x100) x ^= 0x11d;
-    }
-    for (let i = 255; i < 512; i++) QR_GF_EXP[i] = QR_GF_EXP[i - 255];
-})();
 
-function qrGfMul(a, b) {
-    if (a === 0 || b === 0) return 0;
-    return QR_GF_EXP[QR_GF_LOG[a] + QR_GF_LOG[b]];
-}
+        function renderReceiveQrCanvas() {
+            const canvas = document.getElementById('receiveQrCanvas');
+            const ctx = canvas ? canvas.getContext('2d') : null;
 
-function qrRsPoly(ecLen) {
-    let poly = [1];
-    for (let i = 0; i < ecLen; i++) {
-        const next = new Array(poly.length + 1).fill(0);
-        const factor = QR_GF_EXP[i];
-        for (let j = 0; j < poly.length; j++) {
-            next[j] ^= poly[j];
-            next[j + 1] ^= qrGfMul(poly[j], factor);
-        }
-        poly = next;
-    }
-    return poly;
-}
+            const sheetAcc = sheetQrAccounts.find(x => x.accountId === selectedSheetQrAccId) || null;
+            const accSelect = document.getElementById('qrRecvAccount');
+            const localAccId = (accSelect && accSelect.value) || bankState.selectedAccountId;
+            const localAcc = bankState.accounts.find(a => a.id === localAccId) || bankState.accounts[0];
 
-function qrRsEncode(dataBytes, ecLen) {
-    const gen = qrRsPoly(ecLen);
-    const res = new Uint8Array(dataBytes.length + ecLen);
-    res.set(dataBytes);
-    for (let i = 0; i < dataBytes.length; i++) {
-        const coef = res[i];
-        if (coef !== 0) {
-            for (let j = 0; j < gen.length; j++) {
-                res[i + j] ^= qrGfMul(gen[j], coef);
+            const activeTarget = sheetAcc
+                ? { accNumber: sheetAcc.accountId, ownerName: sheetAcc.ownerName, currency: sheetAcc.currency, fromSheet: true }
+                : {
+                    accNumber: localAcc ? localAcc.accNumber : '',
+                    ownerName: localAcc ? localAcc.name : (bankState.ownerName || 'LAO SMART BANK'),
+                    currency: (localAcc && localAcc.currency) || bankState.currency || 'LAK',
+                    fromSheet: false
+                };
+
+            const amtRaw = parseFloat(document.getElementById('qrRecvAmount')?.value);
+            const noteStr = (document.getElementById('qrRecvNote')?.value || '').trim();
+            const hasAmt = !isNaN(amtRaw) && amtRaw > 0;
+            const amtLabel = hasAmt ? formatExactCurrencyAmount(amtRaw, activeTarget.currency) : 'ບໍ່ລະບຸຍອດ';
+            const payload = `LAOSMARTQR|ACC:${activeTarget.accNumber}|NAME:${activeTarget.ownerName}|CCY:${activeTarget.currency}|AMT:${amtLabel}|NOTE:${noteStr || 'ຮັບເງິນ'}`;
+
+            const ownerEl = document.getElementById('qrRecvOwnerName');
+            const captionEl = document.getElementById('qrRecvCaption');
+            const payloadEl = document.getElementById('qrRecvPayloadText');
+            const currLbl = document.getElementById('qrRecvCurrLabel');
+
+            if (currLbl) currLbl.textContent = activeTarget.currency;
+            if (ownerEl) {
+                ownerEl.textContent = `${activeTarget.ownerName} ${activeTarget.fromSheet ? '(Sheet)' : ''}`.trim();
             }
-        }
-    }
-    return res.slice(dataBytes.length);
-}
+            if (captionEl) captionEl.textContent = `${activeTarget.accNumber || 'ບັນຊີ'} • ${amtLabel}`;
+            if (payloadEl) payloadEl.textContent = payload;
 
-// ຄຳນວນ 15-bit format info ສຳລັບ ECC Level M (00) + Mask 0 (000) => 5-bit data = 0b00000
-// Generator polynomial = x^10 + x^8 + x^5 + x^4 + x^2 + x + 1 (0x537), XOR mask = 0x5412
-function getQrFormatBitsM0() {
-    const data5 = 0b00000; // M = 00, mask 0 = 000
-    let rem = data5 << 10;
-    const poly = 0x537;
-    for (let i = 14; i >= 10; i--) {
-        if ((rem >>> i) & 1) {
-            rem ^= poly << (i - 10);
-        }
-    }
-    return ((data5 << 10) | rem) ^ 0x5412;
-}
+            if (canvas && ctx && typeof window.qrcode === 'function') {
+                const qr = window.qrcode(0, 'M');
+                qr.addData(payload);
+                qr.make();
 
-// Version 1-4 (ECC Level M)
-const QR_SPECS_M = [
-    null,
-    { size: 21, totalData: 16, ecPerBlock: 10, blocks: [16], align: [] },
-    { size: 25, totalData: 28, ecPerBlock: 16, blocks: [28], align: [6, 18] },
-    { size: 29, totalData: 44, ecPerBlock: 26, blocks: [44], align: [6, 22] },
-    { size: 33, totalData: 64, ecPerBlock: 18, blocks: [32, 32], align: [6, 26] }
-];
+                const count = qr.getModuleCount();
+                const quietZone = 4;
+                const cellSize = 10;
+                const totalPx = (count + quietZone * 2) * cellSize;
 
-function generateRealQrMatrix(text) {
-    // ໃຊ້ ASCII ປອດໄພເພື່ອໃຫ້ຂໍ້ຄວາມສັ້ນ ແລະ ອ່ານງ່າຍໃນທຸກເຄື່ອງສະແກນ
-    const safeText = String(text || 'LAOSMARTQR')
-        .normalize('NFD')
-        .replace(/[^\x20-\x7E]/g, '');
-    const finalStr = (safeText || 'LAOSMARTQR').slice(0, 60);
-    const bytes = new TextEncoder().encode(finalStr);
+                canvas.width = totalPx;
+                canvas.height = totalPx;
+                canvas.style.imageRendering = 'pixelated';
 
-    let spec = QR_SPECS_M[4];
-    for (let v = 1; v < QR_SPECS_M.length; v++) {
-        if (bytes.length + 2 <= QR_SPECS_M[v].totalData) {
-            spec = QR_SPECS_M[v];
-            break;
-        }
-    }
-    const payload = bytes.slice(0, spec.totalData - 2);
+                ctx.imageSmoothingEnabled = false;
+                ctx.fillStyle = '#ffffff';
+                ctx.fillRect(0, 0, totalPx, totalPx);
 
-    const bits = [];
-    const pushBits = (val, len) => {
-        for (let i = len - 1; i >= 0; i--) bits.push((val >>> i) & 1);
-    };
-
-    // Byte mode (0100) + 8-bit length + bytes
-    pushBits(0b0100, 4);
-    pushBits(payload.length, 8);
-    for (const b of payload) pushBits(b, 8);
-
-    const maxBits = spec.totalData * 8;
-    pushBits(0, Math.min(4, maxBits - bits.length));
-    while (bits.length % 8 !== 0) bits.push(0);
-
-    const dataCodewords = new Uint8Array(spec.totalData);
-    for (let i = 0; i < bits.length / 8; i++) {
-        let v = 0;
-        for (let b = 0; b < 8; b++) v = (v << 1) | bits[i * 8 + b];
-        dataCodewords[i] = v;
-    }
-    const pad = [0xec, 0x11];
-    for (let i = bits.length / 8, p = 0; i < spec.totalData; i++, p++) {
-        dataCodewords[i] = pad[p % 2];
-    }
-
-    const dataBlocks = [];
-    const ecBlocks = [];
-    let off = 0;
-    for (const len of spec.blocks) {
-        const blk = dataCodewords.slice(off, off + len);
-        off += len;
-        dataBlocks.push(blk);
-        ecBlocks.push(qrRsEncode(blk, spec.ecPerBlock));
-    }
-
-    const stream = [];
-    const maxBlk = Math.max(...spec.blocks);
-    for (let i = 0; i < maxBlk; i++) {
-        for (const blk of dataBlocks) if (i < blk.length) stream.push(blk[i]);
-    }
-    for (let i = 0; i < spec.ecPerBlock; i++) {
-        for (const ec of ecBlocks) if (i < ec.length) stream.push(ec[i]);
-    }
-
-    const n = spec.size;
-    const modules = Array.from({ length: n }, () => new Int8Array(n));
-    const reserved = Array.from({ length: n }, () => new Uint8Array(n));
-
-    const setRes = (r, c, dark) => {
-        if (r >= 0 && r < n && c >= 0 && c < n) {
-            modules[r][c] = dark ? 1 : 0;
-            reserved[r][c] = 1;
-        }
-    };
-
-    const drawFinder = (tr, lc) => {
-        for (let dr = -1; dr <= 7; dr++) {
-            for (let dc = -1; dc <= 7; dc++) {
-                const r = tr + dr, c = lc + dc;
-                const inBox = dr >= 0 && dr <= 6 && dc >= 0 && dc <= 6;
-                const border = dr === 0 || dr === 6 || dc === 0 || dc === 6;
-                const center = dr >= 2 && dr <= 4 && dc >= 2 && dc <= 4;
-                setRes(r, c, inBox && (border || center));
-            }
-        }
-    };
-
-    drawFinder(0, 0);
-    drawFinder(0, n - 7);
-    drawFinder(n - 7, 0);
-
-    if (spec.align.length > 0) {
-        for (const ar of spec.align) {
-            for (const ac of spec.align) {
-                if ((ar === 6 && ac === 6) || (ar === 6 && ac === n - 7) || (ar === n - 7 && ac === 6)) continue;
-                for (let dr = -2; dr <= 2; dr++) {
-                    for (let dc = -2; dc <= 2; dc++) {
-                        setRes(ar + dr, ac + dc, Math.max(Math.abs(dr), Math.abs(dc)) !== 1);
+                ctx.fillStyle = '#0f172a';
+                for (let r = 0; r < count; r++) {
+                    for (let c = 0; c < count; c++) {
+                        if (qr.isDark(r, c)) {
+                            ctx.fillRect(
+                                (c + quietZone) * cellSize,
+                                (r + quietZone) * cellSize,
+                                cellSize,
+                                cellSize
+                            );
+                        }
                     }
                 }
             }
         }
-    }
 
-    for (let i = 8; i < n - 8; i++) {
-        setRes(6, i, i % 2 === 0);
-        setRes(i, 6, i % 2 === 0);
-    }
-
-    // ຈອງພື້ນທີ່ format info bits
-    for (let i = 0; i < 9; i++) {
-        if (i !== 6) {
-            reserved[8][i] = 1;
-            reserved[i][8] = 1;
-        }
-    }
-    for (let i = 0; i < 8; i++) {
-        reserved[8][n - 1 - i] = 1;
-        reserved[n - 1 - i][8] = 1;
-    }
-    setRes(n - 8, 8, 1);
-
-    let bitPos = 0;
-    const totalBits = stream.length * 8;
-    let up = true;
-    for (let col = n - 1; col >= 1; col -= 2) {
-        if (col === 6) col--;
-        for (let step = 0; step < n; step++) {
-            const r = up ? (n - 1 - step) : step;
-            for (let dx = 0; dx < 2; dx++) {
-                const c = col - dx;
-                if (reserved[r][c]) continue;
-                let bit = 0;
-                if (bitPos < totalBits) {
-                    bit = (stream[bitPos >>> 3] >>> (7 - (bitPos & 7))) & 1;
-                    bitPos++;
-                }
-                if ((r + c) % 2 === 0) bit ^= 1;
-                modules[r][c] = bit;
-            }
-        }
-        up = !up;
-    }
-
-    const fmt = getQrFormatBitsM0();
-    const getFmtBit = (idx) => (fmt >>> idx) & 1;
-
-    // ວາງ format bits ຮອບ finder ຊ້າຍເທິງ
-    const topLeftCoords = [
-        [8, 0], [8, 1], [8, 2], [8, 3], [8, 4], [8, 5],
-        [8, 7], [8, 8], [7, 8],
-        [5, 8], [4, 8], [3, 8], [2, 8], [1, 8], [0, 8]
-    ];
-    for (let i = 0; i < 15; i++) {
-        const [r, c] = topLeftCoords[i];
-        modules[r][c] = getFmtBit(i);
-    }
-
-    // ວາງ format bits ສຳຮອງ (ຂວາເທິງ ແລະ ຊ້າຍລຸ່ມ)
-    for (let i = 0; i < 8; i++) {
-        modules[n - 1 - i][8] = getFmtBit(i);
-    }
-    for (let i = 8; i < 15; i++) {
-        modules[8][n - 15 + i] = getFmtBit(i);
-    }
-
-    return modules;
-}
-function getLoggedInOwnerName() {
-    const sess = typeof getActiveCustomerSession === 'function' ? getActiveCustomerSession() : null;
-    return String((sess && sess.customerName) || bankState.ownerName || '').trim();
-}
-
-function renderReceiveQrCanvas() {
-    const canvas = document.getElementById('receiveQrCanvas');
-    const ctx = canvas ? canvas.getContext('2d') : null;
-
-    const accSelect = document.getElementById('qrRecvAccount');
-    const accId = (accSelect && accSelect.value) || bankState.selectedAccountId;
-    const acc = bankState.accounts.find(a => a.id === accId) || bankState.accounts[0];
-    const amtRaw = parseFloat(document.getElementById('qrRecvAmount')?.value);
-    const noteStr = (document.getElementById('qrRecvNote')?.value || '').trim();
-    const amtLabel = !isNaN(amtRaw) && amtRaw > 0 ? formatBankAmount(convertToUsd(amtRaw)) : 'ບໍ່ລະບຸຍອດ';
-    const payload = `LAOSMARTQR|ACC:${acc ? acc.accNumber : ''}|AMT:${amtLabel}|NOTE:${noteStr || 'ຮັບເງິນ'}`;
-
-    const captionEl = document.getElementById('qrRecvCaption');
-    const payloadEl = document.getElementById('qrRecvPayloadText');
-    if (captionEl) captionEl.textContent = `${acc ? acc.accNumber : 'ບັນຊີ'} • ${amtLabel}`;
-    if (payloadEl) payloadEl.textContent = payload;
-
-    if (canvas && ctx && typeof window.qrcode === 'function') {
-        const qr = window.qrcode(0, 'M');
-        qr.addData(payload);
-        qr.make();
-
-        const count = qr.getModuleCount();
-        const quietZone = 4;
-        const cellSize = 10;
-        const totalPx = (count + quietZone * 2) * cellSize;
-
-        canvas.width = totalPx;
-        canvas.height = totalPx;
-        canvas.style.imageRendering = 'pixelated';
-
-        ctx.imageSmoothingEnabled = false;
-        ctx.fillStyle = '#ffffff';
-        ctx.fillRect(0, 0, totalPx, totalPx);
-
-        ctx.fillStyle = '#0f172a';
-        for (let r = 0; r < count; r++) {
-            for (let c = 0; c < count; c++) {
-                if (qr.isDark(r, c)) {
-                    ctx.fillRect(
-                        (c + quietZone) * cellSize,
-                        (r + quietZone) * cellSize,
-                        cellSize,
-                        cellSize
-                    );
-                }
-            }
-        }
-    }
-}
         function renderCardAndSecurityUI(metrics) {
             const cs = bankState.cardSettings;
             document.getElementById('virtualCardVisual').classList.toggle('virtual-debit-frozen', !!cs.frozen);
@@ -2265,6 +2173,52 @@ function renderReceiveQrCanvas() {
             }).join('');
         }
 
+        document.getElementById('btnFetchQrFromSheet').addEventListener('click', () => {
+            bankAudio.playClick();
+            fetchSheetAccountsForQr(document.getElementById('qrSheetSearchInput').value, true);
+        });
+
+        document.getElementById('btnLookupQrSheet').addEventListener('click', () => {
+            bankAudio.playClick();
+            fetchSheetAccountsForQr(document.getElementById('qrSheetSearchInput').value, true);
+        });
+
+        document.getElementById('qrSheetSearchInput').addEventListener('keydown', (e) => {
+            if (e.key === 'Enter') {
+                e.preventDefault();
+                bankAudio.playClick();
+                fetchSheetAccountsForQr(e.target.value, true);
+            }
+        });
+
+        document.getElementById('qrSheetAccountSelect').addEventListener('change', (e) => {
+            bankAudio.playClick();
+            selectedSheetQrAccId = e.target.value;
+            const matchedLocal = bankState.accounts.find(a => a.accNumber === selectedSheetQrAccId || a.id === selectedSheetQrAccId);
+            if (matchedLocal) {
+                document.getElementById('qrRecvAccount').value = matchedLocal.id;
+            }
+            renderReceiveQrCanvas();
+        });
+
+        document.getElementById('btnCopyQrPayload').addEventListener('click', () => {
+            const payload = document.getElementById('qrRecvPayloadText')?.textContent || '';
+            if (!payload) return;
+            copyToClipboardSafe(payload, 'ຄັດລອກຂໍ້ມູນ QR Payload ແລ້ວ!');
+        });
+
+        document.getElementById('btnDownloadQrPng').addEventListener('click', () => {
+            const canvas = document.getElementById('receiveQrCanvas');
+            if (!canvas) return;
+            bankAudio.playChime();
+            const link = document.createElement('a');
+            const accLabel = selectedSheetQrAccId || bankState.selectedAccountId || 'account';
+            link.download = `qr-${accLabel}-${getTodayStr()}.png`;
+            link.href = canvas.toDataURL('image/png');
+            link.click();
+            showBankToast('ບັນທຶກຮູບ QR ເປັນ PNG ແລ້ວ', '⬇️');
+        });
+
         document.getElementById('btnJumpToQrScanner').addEventListener('click', () => {
             switchBankSection('qr');
             startQrCamera();
@@ -2388,7 +2342,12 @@ function renderReceiveQrCanvas() {
         });
 
         ['qrRecvAccount', 'qrRecvAmount', 'qrRecvNote'].forEach(id => {
-            document.getElementById(id).addEventListener('input', renderReceiveQrCanvas);
+            document.getElementById(id).addEventListener('input', () => {
+                if (id === 'qrRecvAccount') {
+                    selectedSheetQrAccId = document.getElementById('qrRecvAccount').value;
+                }
+                renderReceiveQrCanvas();
+            });
         });
 
         document.getElementById('btnSimReceiveScan').addEventListener('click', () => {
@@ -2584,6 +2543,7 @@ function renderReceiveQrCanvas() {
         window.addEventListener('DOMContentLoaded', () => {
             loadBankState();
             syncBankWithAppsScript(true);
+            fetchSheetAccountsForQr('', false);
             setInterval(() => syncBankWithAppsScript(true), 8000);
             attachCanvasHoverHandlers();
             switchCurrencyView(bankState.currency || 'LAK');
