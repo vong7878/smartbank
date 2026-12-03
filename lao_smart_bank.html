@@ -355,11 +355,10 @@
                     </div>
                 </div>
 
-                <div class="bg-slate-950 border-2 border-emerald-400/50 rounded-3xl p-4 flex flex-col items-center w-full max-w-[260px]">
-                    <canvas id="receiveQrCanvas" width="196" height="196" class="rounded-xl bg-white p-1.5"></canvas>
-                    <div id="qrRecvCaption" class="mt-2.5 text-center text-xs font-bold text-emerald-200">LAO SMART BANK QR</div>
-                    <div id="qrRecvPayloadText" class="text-[10px] text-slate-400 font-mono truncate max-w-full mt-0.5"></div>
-                </div>
+               <div class="bg-slate-950 border-2 border-emerald-400/50 rounded-3xl p-4 flex flex-col items-center w-full max-w-[260px]">
+    <div id="qrRecvCaption" class="text-center text-xs font-bold text-emerald-200">LAO SMART BANK</div>
+    <div id="qrRecvPayloadText" class="text-[10px] text-slate-400 font-mono break-all text-center max-w-full mt-1"></div>
+</div>
 
                 <button type="button" id="btnSimReceiveScan" class="btn-press mt-4 w-full max-w-[260px] py-2.5 px-4 rounded-2xl bg-emerald-400 hover:bg-emerald-300 text-slate-950 font-extrabold text-xs sm:text-sm shadow-lg">
                     📥 ຈຳລອງມີຄົນສະແກນໂອນເຂົ້າ QR ນີ້
@@ -2078,26 +2077,19 @@ function getLoggedInOwnerName() {
 }
 
 function renderReceiveQrCanvas() {
-    const canvas = document.getElementById('receiveQrCanvas');
-    if (!canvas) return;
-    const ctx = canvas.getContext('2d');
-
-    const ownerName = getLoggedInOwnerName();
-    const selectEl = document.getElementById('qrRecvAccount');
-    const accId = (selectEl && selectEl.value) || bankState.selectedAccountId;
+    const accSelect = document.getElementById('qrRecvAccount');
+    const accId = (accSelect && accSelect.value) || bankState.selectedAccountId;
     const acc = bankState.accounts.find(a => a.id === accId) || bankState.accounts[0];
-    const accNumber = acc ? String(acc.accNumber || acc.id).trim() : '';
-    const displayOwner = (acc && acc.name) ? String(acc.name).trim() : ownerName;
-
-    const amtRaw = parseFloat(document.getElementById('qrRecvAmount').value);
-    const noteStr = (document.getElementById('qrRecvNote').value || '').trim();
+    const amtRaw = parseFloat(document.getElementById('qrRecvAmount')?.value);
+    const noteStr = (document.getElementById('qrRecvNote')?.value || '').trim();
     const amtLabel = !isNaN(amtRaw) && amtRaw > 0 ? formatBankAmount(convertToUsd(amtRaw)) : 'ບໍ່ລະບຸຍອດ';
+    const payload = `LAOSMARTQR|ACC:${acc ? acc.accNumber : ''}|AMT:${amtLabel}|NOTE:${noteStr || 'ຮັບເງິນ'}`;
 
-    const payload = `LAOSMARTQR|ACC:${accNumber}|NAME:${displayOwner}|AMT:${amtLabel}|NOTE:${noteStr || 'ຮັບເງິນ'}`;
-
-    document.getElementById('qrRecvCaption').textContent =
-        `${accNumber || 'ບັນຊີ'}${displayOwner ? ` (${displayOwner})` : ''} • ${amtLabel}`;
-    document.getElementById('qrRecvPayloadText').textContent = payload;
+    const captionEl = document.getElementById('qrRecvCaption');
+    const payloadEl = document.getElementById('qrRecvPayloadText');
+    if (captionEl) captionEl.textContent = `${acc ? acc.accNumber : 'ບັນຊີ'} • ${amtLabel}`;
+    if (payloadEl) payloadEl.textContent = payload;
+}
 
     // ແຕ້ມ QR ດ້ວຍ qrcode-generator (ຖ້າມີ)
     if (typeof window.qrcode === 'function') {
