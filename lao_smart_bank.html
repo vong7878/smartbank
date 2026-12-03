@@ -1804,54 +1804,80 @@ async function decodeQrFromImageSource(source, width, height) {
             });
         }
 
-        function renderReceiveQrCanvas() {
-            const canvas = document.getElementById('receiveQrCanvas');
-            const ctx = canvas.getContext('2d');
-            const w = canvas.width, h = canvas.height;
-            ctx.fillStyle = '#ffffff';
-            ctx.fillRect(0, 0, w, h);
+      function renderReceiveQrCanvas() {
+    const canvas = document.getElementById('receiveQrCanvas');
+    const ctx = canvas.getContext('2d');
 
-            const accId = document.getElementById('qrRecvAccount').value || bankState.selectedAccountId;
-            const acc = bankState.accounts.find(a => a.id === accId) || bankState.accounts[0];
-            const amtRaw = parseFloat(document.getElementById('qrRecvAmount').value);
-            const noteStr = (document.getElementById('qrRecvNote').value || '').trim();
-            const amtLabel = !isNaN(amtRaw) && amtRaw > 0 ? formatBankAmount(convertToUsd(amtRaw)) : 'ບໍ່ລະບຸຍອດ';
-            const payload = `LAOSMARTQR|ACC:${acc ? acc.accNumber : ''}|AMT:${amtLabel}|NOTE:${noteStr || 'ຮັບເງິນ'}`;
-            document.getElementById('qrRecvCaption').textContent = `${acc ? acc.accNumber : 'ບັນຊີ'} • ${amtLabel}`;
-            document.getElementById('qrRecvPayloadText').textContent = payload;
+    const accId = document.getElementById('qrRecvAccount').value || bankState.selectedAccountId;
+    const acc = bankState.accounts.find(a => a.id === accId) || bankState.accounts[0];
+    const amtRaw = parseFloat(document.getElementById('qrRecvAmount').value);
+    const noteStr = (document.getElementById('qrRecvNote').value || '').trim();
+    const amtLabel = !isNaN(amtRaw) && amtRaw > 0 ? formatBankAmount(convertToUsd(amtRaw)) : 'ບໍ່ລະບຸຍອດ';
+    const payload = `LAOSMARTQR|ACC:${acc ? acc.accNumber : ''}|AMT:${amtLabel}|NOTE:${noteStr || 'ຮັບເງິນ'}`;
 
-            const cells = 21, margin = 14, cellSize = (w - margin * 2) / cells;
-            ctx.fillStyle = '#0f172a';
-            let seed = 2166136261;
-            for (let i = 0; i < payload.length; i++) {
-                seed ^= payload.charCodeAt(i);
-                seed = Math.imul(seed, 16777619);
+    document.getElementById('qrRecvCaption').textContent = `${acc ? acc.accNumber : 'ບັນຊີ'} • ${amtLabel}`;
+    document.getElementById('qrRecvPayloadText').textContent = payload;
+
+    // 21 cells * 15px + margin 21px (2 * 10.5 -> 22px) => ໃຊ້ 357px (21 * 17px) ໃຫ້ຫານລົງຕົວທຸກຊ່ອງ
+    const cells = 21;
+    const cellPx = 15;
+    const marginPx = 21; // 1.4 cells ອ້ອມຮອບ
+    const totalSize = cells * cellPx + marginPx * 2;
+
+    canvas.width = totalSize;
+    canvas.height = totalSize;
+    canvas.style.imageRendering = 'pixelated';
+
+    ctx.imageSmoothingEnabled = false;
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(0, 0, totalSize, totalSize);
+
+    let seed = 2166136261;
+    for (let i = 0; i < payload.length; i++) {
+        seed ^= payload.charCodeAt(i);
+        seed = Math.imul(seed, 16777619);
+    }
+
+    const isFinderCorner = (r, c) =>
+        (r < 7 && c < 7) ||
+        (r < 7 && c >= cells - 7) ||
+        (r >= cells - 7 && c < 7);
+
+    ctx.fillStyle = '#0f172a';
+    for (let r = 0; r < cells; r++) {
+        for (let c = 0; c < cells; c++) {
+            if (isFinderCorner(r, c)) continue;
+            seed ^= (r * 131 + c * 97 + (seed >>> 11));
+            seed = Math.imul(seed, 1664525) + 1013904223;
+            if ((seed >>> 31) === 1) {
+                const x = Math.round(marginPx + c * cellPx);
+                const y = Math.round(marginPx + r * cellPx);
+                ctx.fillRect(x, y, cellPx, cellPx);
             }
-            const isFinderCorner = (r, c) => (r < 6 && c < 6) || (r < 6 && c >= cells - 6) || (r >= cells - 6 && c < 6);
-            for (let r = 0; r < cells; r++) {
-                for (let c = 0; c < cells; c++) {
-                    if (isFinderCorner(r, c)) continue;
-                    seed ^= (r * 131 + c * 97 + (seed >>> 11));
-                    seed = Math.imul(seed, 1664525) + 1013904223;
-                    if ((seed >>> 31) === 1) {
-                        ctx.fillRect(margin + c * cellSize, margin + r * cellSize, cellSize - 0.5, cellSize - 0.5);
-                    }
-                }
-            }
-            const drawFinder = (startR, startC) => {
-                const x = margin + startC * cellSize, y = margin + startR * cellSize, box = cellSize * 6;
-                ctx.fillStyle = '#0f172a';
-                ctx.fillRect(x, y, box, box);
-                ctx.fillStyle = '#ffffff';
-                ctx.fillRect(x + cellSize, y + cellSize, box - cellSize * 2, box - cellSize * 2);
-                ctx.fillStyle = '#0284c7';
-                ctx.fillRect(x + cellSize * 2, y + cellSize * 2, box - cellSize * 4, box - cellSize * 4);
-            };
-            drawFinder(0, 0);
-            drawFinder(0, cells - 6);
-            drawFinder(cells - 6, 0);
         }
+    }
 
+    const drawFinder = (startR, startC) => {
+        const x0 = Math.round(marginPx + startC * cellPx);
+        const y0 = Math.round(marginPx + startR * cellPx);
+        const outerPx = 7 * cellPx;
+        const innerWhitePx = 5 * cellPx;
+        const centerPx = 3 * cellPx;
+
+        ctx.fillStyle = '#0f172a';
+        ctx.fillRect(x0, y0, outerPx, outerPx);
+
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(x0 + cellPx, y0 + cellPx, innerWhitePx, innerWhitePx);
+
+        ctx.fillStyle = '#0284c7';
+        ctx.fillRect(x0 + 2 * cellPx, y0 + 2 * cellPx, centerPx, centerPx);
+    };
+
+    drawFinder(0, 0);
+    drawFinder(0, cells - 7);
+    drawFinder(cells - 7, 0);
+}
         function renderCardAndSecurityUI(metrics) {
             const cs = bankState.cardSettings;
             document.getElementById('virtualCardVisual').classList.toggle('virtual-debit-frozen', !!cs.frozen);
