@@ -2077,6 +2077,9 @@ function getLoggedInOwnerName() {
 }
 
 function renderReceiveQrCanvas() {
+    const canvas = document.getElementById('receiveQrCanvas');
+    const ctx = canvas ? canvas.getContext('2d') : null;
+
     const accSelect = document.getElementById('qrRecvAccount');
     const accId = (accSelect && accSelect.value) || bankState.selectedAccountId;
     const acc = bankState.accounts.find(a => a.id === accId) || bankState.accounts[0];
@@ -2089,10 +2092,9 @@ function renderReceiveQrCanvas() {
     const payloadEl = document.getElementById('qrRecvPayloadText');
     if (captionEl) captionEl.textContent = `${acc ? acc.accNumber : 'ບັນຊີ'} • ${amtLabel}`;
     if (payloadEl) payloadEl.textContent = payload;
-}
 
-    // ແຕ້ມ QR ດ້ວຍ qrcode-generator (ຖ້າມີ)
-    if (typeof window.qrcode === 'function') {
+    // ແຕ້ມ QR ດ້ວຍ qrcode-generator (ຖ້າມີ canvas ແລະ library)
+    if (canvas && ctx && typeof window.qrcode === 'function') {
         const qr = window.qrcode(0, 'M');
         qr.addData(payload);
         qr.make();
