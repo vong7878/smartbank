@@ -2072,58 +2072,63 @@ function generateRealQrMatrix(text) {
 
     return modules;
 }
+function getLoggedInOwnerName() {
+    const sess = typeof getActiveCustomerSession === 'function' ? getActiveCustomerSession() : null;
+    return String((sess && sess.customerName) || bankState.ownerName || '').trim();
+}
+
 function renderReceiveQrCanvas() {
     const canvas = document.getElementById('receiveQrCanvas');
     if (!canvas) return;
     const ctx = canvas.getContext('2d');
 
-    const accId = document.getElementById('qrRecvAccount').value || bankState.selectedAccountId;
+    const ownerName = getLoggedInOwnerName();
+    const selectEl = document.getElementById('qrRecvAccount');
+    const accId = (selectEl && selectEl.value) || bankState.selectedAccountId;
     const acc = bankState.accounts.find(a => a.id === accId) || bankState.accounts[0];
+    const accNumber = acc ? String(acc.accNumber || acc.id).trim() : '';
+    const displayOwner = (acc && acc.name) ? String(acc.name).trim() : ownerName;
+
     const amtRaw = parseFloat(document.getElementById('qrRecvAmount').value);
     const noteStr = (document.getElementById('qrRecvNote').value || '').trim();
     const amtLabel = !isNaN(amtRaw) && amtRaw > 0 ? formatBankAmount(convertToUsd(amtRaw)) : 'ບໍ່ລະບຸຍອດ';
-    const payload = `LAOSMARTQR|ACC:${acc ? acc.accNumber : ''}|AMT:${amtLabel}|NOTE:${noteStr || 'ຮັບເງິນ'}`;
 
-    document.getElementById('qrRecvCaption').textContent = `${acc ? acc.accNumber : 'ບັນຊີ'} • ${amtLabel}`;
+    const payload = `LAOSMARTQR|ACC:${accNumber}|NAME:${displayOwner}|AMT:${amtLabel}|NOTE:${noteStr || 'ຮັບເງິນ'}`;
+
+    document.getElementById('qrRecvCaption').textContent =
+        `${accNumber || 'ບັນຊີ'}${displayOwner ? ` (${displayOwner})` : ''} • ${amtLabel}`;
     document.getElementById('qrRecvPayloadText').textContent = payload;
 
-    if (typeof window.qrcode !== 'function') {
+    // ແຕ້ມ QR ດ້ວຍ qrcode-generator (ຖ້າມີ)
+    if (typeof window.qrcode === 'function') {
+        const qr = window.qrcode(0, 'M');
+        qr.addData(payload);
+        qr.make();
+
+        const count = qr.getModuleCount();
+        const quietZone = 4;
+        const cellSize = 10;
+        const totalPx = (count + quietZone * 2) * cellSize;
+
+        canvas.width = totalPx;
+        canvas.height = totalPx;
+        canvas.style.imageRendering = 'pixelated';
+
+        ctx.imageSmoothingEnabled = false;
         ctx.fillStyle = '#ffffff';
-        ctx.fillRect(0, 0, canvas.width, canvas.height);
+        ctx.fillRect(0, 0, totalPx, totalPx);
+
         ctx.fillStyle = '#0f172a';
-        ctx.font = 'bold 12px "Noto Sans Lao", sans-serif';
-        ctx.textAlign = 'center';
-        ctx.fillText('ບໍ່ສາມາດໂຫຼດຕົວສ້າງ QR ໄດ້', canvas.width / 2, canvas.height / 2);
-        return;
-    }
-
-    const qr = window.qrcode(0, 'L');
-    qr.addData(payload);
-    qr.make();
-
-    const count = qr.getModuleCount();
-    const quietZone = 4;
-    const cellSize = 8;
-    const totalPx = (count + quietZone * 2) * cellSize;
-
-    canvas.width = totalPx;
-    canvas.height = totalPx;
-    canvas.style.imageRendering = 'pixelated';
-
-    ctx.imageSmoothingEnabled = false;
-    ctx.fillStyle = '#ffffff';
-    ctx.fillRect(0, 0, totalPx, totalPx);
-
-    ctx.fillStyle = '#0f172a';
-    for (let r = 0; r < count; r++) {
-        for (let c = 0; c < count; c++) {
-            if (qr.isDark(r, c)) {
-                ctx.fillRect(
-                    (c + quietZone) * cellSize,
-                    (r + quietZone) * cellSize,
-                    cellSize,
-                    cellSize
-                );
+        for (let r = 0; r < count; r++) {
+            for (let c = 0; c < count; c++) {
+                if (qr.isDark(r, c)) {
+                    ctx.fillRect(
+                        (c + quietZone) * cellSize,
+                        (r + quietZone) * cellSize,
+                        cellSize,
+                        cellSize
+                    );
+                }
             }
         }
     }
