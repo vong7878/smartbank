@@ -7,7 +7,7 @@
     <title>ທະນາຄານ (Lao Smart Bank - Standalone)</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.min.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
     <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Lao:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <style>
         * {
@@ -355,9 +355,10 @@
                     </div>
                 </div>
 
-               <div class="bg-slate-950 border-2 border-emerald-400/50 rounded-3xl p-4 flex flex-col items-center w-full max-w-[260px]">
-    <div id="qrRecvCaption" class="text-center text-xs font-bold text-emerald-200">LAO SMART BANK</div>
-    <div id="qrRecvPayloadText" class="text-[10px] text-slate-400 font-mono break-all text-center max-w-full mt-1"></div>
+              <div class="bg-slate-950 border-2 border-emerald-400/50 rounded-3xl p-4 flex flex-col items-center w-full max-w-[260px]">
+    <canvas id="receiveQrCanvas" width="196" height="196" class="rounded-xl bg-white p-1.5"></canvas>
+    <div id="qrRecvCaption" class="mt-2.5 text-center text-xs font-bold text-emerald-200">LAO SMART BANK QR</div>
+    <div id="qrRecvPayloadText" class="text-[10px] text-slate-400 font-mono truncate max-w-full mt-0.5"></div>
 </div>
 
                 <button type="button" id="btnSimReceiveScan" class="btn-press mt-4 w-full max-w-[260px] py-2.5 px-4 rounded-2xl bg-emerald-400 hover:bg-emerald-300 text-slate-950 font-extrabold text-xs sm:text-sm shadow-lg">
@@ -2093,7 +2094,6 @@ function renderReceiveQrCanvas() {
     if (captionEl) captionEl.textContent = `${acc ? acc.accNumber : 'ບັນຊີ'} • ${amtLabel}`;
     if (payloadEl) payloadEl.textContent = payload;
 
-    // ແຕ້ມ QR ດ້ວຍ qrcode-generator (ຖ້າມີ canvas ແລະ library)
     if (canvas && ctx && typeof window.qrcode === 'function') {
         const qr = window.qrcode(0, 'M');
         qr.addData(payload);
