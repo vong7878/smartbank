@@ -1261,80 +1261,104 @@ function getQrWorkCanvas(w, h) {
             updateQrCameraUi('stopped', 'ປິດກ້ອງແລ້ວ');
         }
 
-        function parseQrTransferPayload(rawText) {
-            const text = String(rawText || '').trim();
-            const result = { accNumber: '', recipientName: '', amount: '', note: '', raw: text };
-            if (!text) return result;
+   function parseQrTransferPayload(rawText) {
+    const text = String(rawText || '').trim();
+    const result = { accNumber: '', recipientName: '', amount: '', note: '', raw: text };
+    if (!text) return result;
 
-            if (text.toUpperCase().startsWith('LAOSMARTQR|')) {
-                text.split('|').forEach(part => {
-                    const idx = part.indexOf(':');
-                    if (idx === -1) return;
-                    const k = part.slice(0, idx).trim().toUpperCase();
-                    const v = part.slice(idx + 1).trim();
-                    if (k === 'ACC') result.accNumber = v;
-                    else if (k === 'NAME') result.recipientName = v;
-                    else if (k === 'AMT') {
-                        const numMatch = v.replace(/,/g, '').match(/[\d.]+/);
-                        if (numMatch && parseFloat(numMatch[0]) > 0) result.amount = numMatch[0];
-                    } else if (k === 'NOTE' && v && v !== 'ບໍ່ລະບຸຍອດ') {
-                        result.note = v;
-                    }
-                });
-                return result;
+    // 1. ຮູບແບບ LAOSMARTQR|ACC:...|NAME:...|AMT:...|NOTE:...
+    if (text.toUpperCase().startsWith('LAOSMARTQR|')) {
+        text.split('|').forEach(part => {
+            const idx = part.indexOf(':');
+            if (idx === -1) return;
+            const k = part.slice(0, idx).trim().toUpperCase();
+            const v = part.slice(idx + 1).trim();
+            if (k === 'ACC') result.accNumber = v;
+            else if (k === 'NAME' || k === 'ACCOUNT_NAME' || k === 'OWNER') result.recipientName = v;
+            else if (k === 'AMT' || k === 'AMOUNT') {
+                const numMatch = v.replace(/,/g, '').match(/[\d.]+/);
+                if (numMatch && parseFloat(numMatch[0]) > 0) result.amount = numMatch[0];
+            } else if ((k === 'NOTE' || k === 'MEMO' || k === 'MSG' || k === 'CONTENT') && v && v !== 'ບໍ່ລະບຸຍອດ') {
+                result.note = v;
             }
+        });
+        return result;
+    }
 
-            if (text.startsWith('{') && text.endsWith('}')) {
-                try {
-                    const obj = JSON.parse(text);
-                    result.accNumber = String(obj.acc || obj.account || obj.accNumber || obj.toAccountId || '').trim();
-                    result.recipientName = String(obj.name || obj.recipientName || obj.owner || '').trim();
-                    if (obj.amount !== undefined && !isNaN(parseFloat(obj.amount)) && parseFloat(obj.amount) > 0) {
-                        result.amount = String(parseFloat(obj.amount));
-                    }
-                    result.note = String(obj.note || obj.memo || '').trim();
-                    return result;
-                } catch (e) {}
+    // 2. ຮູບແບບ JSON
+    if (text.startsWith('{') && text.endsWith('}')) {
+        try {
+            const obj = JSON.parse(text);
+            result.accNumber = String(obj.acc || obj.account || obj.accNumber || obj.accountId || obj.toAccountId || '').trim();
+            result.recipientName = String(obj.name || obj.accountName || obj.recipientName || obj.ownerName || obj.owner || '').trim();
+            const rawAmt = obj.amount ?? obj.amt;
+            if (rawAmt !== undefined && rawAmt !== null && !isNaN(parseFloat(String(rawAmt).replace(/,/g, ''))) && parseFloat(String(rawAmt).replace(/,/g, '')) > 0) {
+                result.amount = String(parseFloat(String(rawAmt).replace(/,/g, '')));
             }
-
-            const accMatch = text.match(/(?:ACC|ACCOUNT)[:=\s]*([A-Za-z0-9_-]+)/i);
-            const amtMatch = text.match(/(?:AMT|AMOUNT)[:=\s]*([\d.,]+)/i);
-            if (accMatch) result.accNumber = accMatch[1].trim();
-            if (amtMatch) {
-                const cleaned = amtMatch[1].replace(/,/g, '');
-                if (parseFloat(cleaned) > 0) result.amount = cleaned;
-            }
-            if (!result.accNumber) {
-                const digitsOnly = text.match(/[0-9][0-9-]{3,}/);
-                result.accNumber = digitsOnly ? digitsOnly[0] : text.slice(0, 40);
-            }
-            result.note = `ສະແກນ QR: ${text.slice(0, 60)}`;
+            result.note = String(obj.note || obj.memo || obj.content || obj.message || '').trim();
             return result;
-        }
+        } catch (e) {}
+    }
 
-        function handleScannedQrForTransfer(rawText) {
-            const cleanText = String(rawText || '').trim();
-            const now = Date.now();
-            if (!cleanText || (cleanText === qrLastScannedText && now - qrLastScannedAt < 2500)) return;
-            qrLastScannedText = cleanText;
-            qrLastScannedAt = now;
+    // 3. ຮູບແບບ key:value ຫຼື ຂໍ້ຄວາມທົ່ວໄປ
+    const accMatch = text.match(/(?:ACC|ACCOUNT|ບັນຊີ)[:=\s]*([A-Za-z0-9_-]+)/i);
+    const nameMatch = text.match(/(?:NAME|ACCOUNT_NAME|OWNER|ຊື່ບັນຊີ|ຊື່)[:=\s]*([^|\n]+)/i);
+    const amtMatch = text.match(/(?:AMT|AMOUNT|ຈຳນວນ|ຍອດ)[:=\s]*([\d.,]+)/i);
+    const noteMatch = text.match(/(?:NOTE|MEMO|CONTENT|MSG|ເນື້ອໃນ|ບັນທຶກ)[:=\s]*([^|\n]+)/i);
 
-            stopQrCamera();
-            bankAudio.playChime();
+    if (accMatch) result.accNumber = accMatch[1].trim();
+    if (nameMatch) result.recipientName = nameMatch[1].trim();
+    if (amtMatch) {
+        const cleaned = amtMatch[1].replace(/,/g, '');
+        if (parseFloat(cleaned) > 0) result.amount = cleaned;
+    }
+    if (noteMatch) result.note = noteMatch[1].trim();
 
-            const parsed = parseQrTransferPayload(cleanText);
-            if (parsed.accNumber) document.getElementById('xferRecipientAcc').value = parsed.accNumber;
-            if (parsed.recipientName) {
-                document.getElementById('xferRecipientName').value = parsed.recipientName;
-            } else if (!document.getElementById('xferRecipientName').value.trim()) {
-                document.getElementById('xferRecipientName').value = `ຜູ້ຮັບ QR (${parsed.accNumber || 'ບັນຊີ'})`;
-            }
-            if (parsed.amount) document.getElementById('xferAmount').value = parsed.amount;
-            if (parsed.note) document.getElementById('xferNote').value = parsed.note;
+    if (!result.accNumber) {
+        const digitsOnly = text.match(/[0-9][0-9-]{3,}/);
+        result.accNumber = digitsOnly ? digitsOnly[0] : '';
+    }
+    if (!result.note) {
+        result.note = text.slice(0, 80);
+    }
 
-            switchBankSection('transfer');
-            showBankToast(`ສະແກນ QR ສຳເລັດ! ຕື່ມຂໍ້ມູນໂອນເງິນໃຫ້ ${parsed.accNumber || 'ຜູ້ຮັບ'} ແລ້ວ`, '📷');
-        }
+    return result;
+}
+
+function handleScannedQrForTransfer(rawText) {
+    const cleanText = String(rawText || '').trim();
+    const now = Date.now();
+    if (!cleanText || (cleanText === qrLastScannedText && now - qrLastScannedAt < 2500)) return;
+    qrLastScannedText = cleanText;
+    qrLastScannedAt = now;
+
+    stopQrCamera();
+    bankAudio.playChime();
+
+    const parsed = parseQrTransferPayload(cleanText);
+    if (parsed.accNumber) document.getElementById('xferRecipientAcc').value = parsed.accNumber;
+    if (parsed.recipientName) {
+        document.getElementById('xferRecipientName').value = parsed.recipientName;
+    } else if (!document.getElementById('xferRecipientName').value.trim()) {
+        document.getElementById('xferRecipientName').value = `ຜູ້ຮັບ QR (${parsed.accNumber || 'ບັນຊີ'})`;
+    }
+    if (parsed.amount) {
+        document.getElementById('xferAmount').value = parsed.amount;
+    }
+    if (parsed.note) {
+        document.getElementById('xferNote').value = parsed.note;
+    }
+
+    const summaryParts = [
+        parsed.recipientName ? `ຊື່: ${parsed.recipientName}` : '',
+        parsed.accNumber ? `ບັນຊີ: ${parsed.accNumber}` : '',
+        parsed.amount ? `ຍອດ: ${parsed.amount}` : 'ບໍ່ມີຍອດ',
+        parsed.note ? `ເນື້ອໃນ: ${parsed.note}` : ''
+    ].filter(Boolean);
+
+    switchBankSection('transfer');
+    showBankToast(`ອ່ານ QR ສຳເລັດ • ${summaryParts.join(' | ')}`, '📷');
+}
 
         async function startQrCamera() {
             bankAudio.unlock();
