@@ -7,6 +7,7 @@
     <title>ທະນາຄານ (Lao Smart Bank - Standalone)</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
     <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Lao:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <style>
         * {
@@ -2040,6 +2041,7 @@ function getQrWorkCanvas(w, h) {
         }
 function renderReceiveQrCanvas() {
     const canvas = document.getElementById('receiveQrCanvas');
+    if (!canvas) return;
     const ctx = canvas.getContext('2d');
 
     const accId = document.getElementById('qrRecvAccount').value || bankState.selectedAccountId;
@@ -2052,30 +2054,42 @@ function renderReceiveQrCanvas() {
     document.getElementById('qrRecvCaption').textContent = `${acc ? acc.accNumber : 'ບັນຊີ'} • ${amtLabel}`;
     document.getElementById('qrRecvPayloadText').textContent = payload;
 
-    // ສ້າງ QR Matrix ແທ້ (Reed-Solomon ECC Level L) ແທນการສຸ່ມ seed
-    const matrix = generateRealQrMatrix(payload);
-    const count = matrix.length;
-    const quietZone = 4; // ຂອບຂາວມາດຕະຖານ 4 modules
-    const modulePx = 10; // 10px ຕໍ່ 1 module ຄົມກຣິບ
-    const totalSize = (count + quietZone * 2) * modulePx;
+    if (typeof window.qrcode !== 'function') {
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+        ctx.fillStyle = '#0f172a';
+        ctx.font = 'bold 12px "Noto Sans Lao", sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText('ບໍ່ສາມາດໂຫຼດຕົວສ້າງ QR ໄດ້', canvas.width / 2, canvas.height / 2);
+        return;
+    }
 
-    canvas.width = totalSize;
-    canvas.height = totalSize;
+    const qr = window.qrcode(0, 'L');
+    qr.addData(payload);
+    qr.make();
+
+    const count = qr.getModuleCount();
+    const quietZone = 4;
+    const cellSize = 8;
+    const totalPx = (count + quietZone * 2) * cellSize;
+
+    canvas.width = totalPx;
+    canvas.height = totalPx;
     canvas.style.imageRendering = 'pixelated';
 
     ctx.imageSmoothingEnabled = false;
     ctx.fillStyle = '#ffffff';
-    ctx.fillRect(0, 0, totalSize, totalSize);
+    ctx.fillRect(0, 0, totalPx, totalPx);
 
     ctx.fillStyle = '#0f172a';
     for (let r = 0; r < count; r++) {
         for (let c = 0; c < count; c++) {
-            if (matrix[r][c] === 1) {
+            if (qr.isDark(r, c)) {
                 ctx.fillRect(
-                    (c + quietZone) * modulePx,
-                    (r + quietZone) * modulePx,
-                    modulePx,
-                    modulePx
+                    (c + quietZone) * cellSize,
+                    (r + quietZone) * cellSize,
+                    cellSize,
+                    cellSize
                 );
             }
         }
