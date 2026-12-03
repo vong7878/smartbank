@@ -1804,7 +1804,7 @@ async function decodeQrFromImageSource(source, width, height) {
             });
         }
 
-      function renderReceiveQrCanvas() {
+function renderReceiveQrCanvas() {
     const canvas = document.getElementById('receiveQrCanvas');
     const ctx = canvas.getContext('2d');
 
@@ -1818,11 +1818,12 @@ async function decodeQrFromImageSource(source, width, height) {
     document.getElementById('qrRecvCaption').textContent = `${acc ? acc.accNumber : 'ບັນຊີ'} • ${amtLabel}`;
     document.getElementById('qrRecvPayloadText').textContent = payload;
 
-    // 21 cells * 15px + margin 21px (2 * 10.5 -> 22px) => ໃຊ້ 357px (21 * 17px) ໃຫ້ຫານລົງຕົວທຸກຊ່ອງ
-    const cells = 21;
-    const cellPx = 15;
-    const marginPx = 21; // 1.4 cells ອ້ອມຮອບ
-    const totalSize = cells * cellPx + marginPx * 2;
+    // ສ້າງ QR Matrix ແທ້ (Reed-Solomon ECC Level L) ແທນการສຸ່ມ seed
+    const matrix = generateRealQrMatrix(payload);
+    const count = matrix.length;
+    const quietZone = 4; // ຂອບຂາວມາດຕະຖານ 4 modules
+    const modulePx = 10; // 10px ຕໍ່ 1 module ຄົມກຣິບ
+    const totalSize = (count + quietZone * 2) * modulePx;
 
     canvas.width = totalSize;
     canvas.height = totalSize;
@@ -1832,51 +1833,19 @@ async function decodeQrFromImageSource(source, width, height) {
     ctx.fillStyle = '#ffffff';
     ctx.fillRect(0, 0, totalSize, totalSize);
 
-    let seed = 2166136261;
-    for (let i = 0; i < payload.length; i++) {
-        seed ^= payload.charCodeAt(i);
-        seed = Math.imul(seed, 16777619);
-    }
-
-    const isFinderCorner = (r, c) =>
-        (r < 7 && c < 7) ||
-        (r < 7 && c >= cells - 7) ||
-        (r >= cells - 7 && c < 7);
-
     ctx.fillStyle = '#0f172a';
-    for (let r = 0; r < cells; r++) {
-        for (let c = 0; c < cells; c++) {
-            if (isFinderCorner(r, c)) continue;
-            seed ^= (r * 131 + c * 97 + (seed >>> 11));
-            seed = Math.imul(seed, 1664525) + 1013904223;
-            if ((seed >>> 31) === 1) {
-                const x = Math.round(marginPx + c * cellPx);
-                const y = Math.round(marginPx + r * cellPx);
-                ctx.fillRect(x, y, cellPx, cellPx);
+    for (let r = 0; r < count; r++) {
+        for (let c = 0; c < count; c++) {
+            if (matrix[r][c] === 1) {
+                ctx.fillRect(
+                    (c + quietZone) * modulePx,
+                    (r + quietZone) * modulePx,
+                    modulePx,
+                    modulePx
+                );
             }
         }
     }
-
-    const drawFinder = (startR, startC) => {
-        const x0 = Math.round(marginPx + startC * cellPx);
-        const y0 = Math.round(marginPx + startR * cellPx);
-        const outerPx = 7 * cellPx;
-        const innerWhitePx = 5 * cellPx;
-        const centerPx = 3 * cellPx;
-
-        ctx.fillStyle = '#0f172a';
-        ctx.fillRect(x0, y0, outerPx, outerPx);
-
-        ctx.fillStyle = '#ffffff';
-        ctx.fillRect(x0 + cellPx, y0 + cellPx, innerWhitePx, innerWhitePx);
-
-        ctx.fillStyle = '#0284c7';
-        ctx.fillRect(x0 + 2 * cellPx, y0 + 2 * cellPx, centerPx, centerPx);
-    };
-
-    drawFinder(0, 0);
-    drawFinder(0, cells - 7);
-    drawFinder(cells - 7, 0);
 }
         function renderCardAndSecurityUI(metrics) {
             const cs = bankState.cardSettings;
