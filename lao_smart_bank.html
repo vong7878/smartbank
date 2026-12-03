@@ -660,105 +660,142 @@
             document.body.removeChild(ta);
         }
 
-        const BANK_STORAGE_KEY = 'lao_smart_bank_standalone_v3';
-        const AUTH_SESSION_KEY = 'lao_smart_bank_customer_session_v1';
-        const AUTH_ROOM_KEY = 'lao_smart_bank_active_room_v1';
-        // 1 USD = 23,000 LAK = 24,500 VND (ວົງເງິນ 1,000 USD = 23,000,000 ₭ = 24,500,000 ₫)
-        const RATES_PER_USD = { USD: 1, LAK: 23000, VND: 24500 };
-        const CURRENCY_INFO = {
-            LAK: { symbol: '₭', code: 'LAK' },
-            USD: { symbol: '$', code: 'USD' },
-            VND: { symbol: '₫', code: 'VND' }
-        };
-        const SLIDER_CONFIG_BY_CURR = {
-            LAK: { min: 100000, max: 100000000, step: 100000, defaultVal: 23000000 },
-            VND: { min: 100000, max: 100000000, step: 100000, defaultVal: 24500000 },
-            USD: { min: 10, max: 5000, step: 10, defaultVal: 1000 }
-        };
+     const BANK_STORAGE_KEY = 'lao_smart_bank_standalone_v3';
+const AUTH_SESSION_KEY = 'lao_smart_bank_customer_session_v1';
+const AUTH_ROOM_KEY = 'lao_smart_bank_active_room_v1';
 
-        function normalizeOwnerName(name) {
-            return String(name || '').trim().toLowerCase().replace(/\s+/g, ' ');
-        }
+// ອັດຕາແລກປ່ຽນຝັ່ງ Frontend (ປັບໃຫ້ກົງກັບ Backend ຫຼື ຕາມທີ່ທ່ານຕ້ອງການ)
+const RATES_PER_USD = { USD: 1, LAK: 23000, VND: 24500 };
 
-        function getActiveCustomerSession() {
-            try {
-                const raw = sessionStorage.getItem(AUTH_SESSION_KEY) || localStorage.getItem(AUTH_SESSION_KEY);
-                return raw ? JSON.parse(raw) : null;
-            } catch (e) {
-                return null;
+// ວົງເງິນໂອນສູງສຸດຕໍ່ມື້ຕາມສະກຸນເງິນ (ໃຫ້ກົງກັບ CONFIG.DAILY_LIMITS ໃນ Apps Script)
+const DAILY_LIMITS_BY_CURR = {
+    LAK: 22400000,
+    VND: 25800000,
+    USD: 1000
+};
+
+const CURRENCY_INFO = {
+    LAK: { symbol: '₭', code: 'LAK' },
+    USD: { symbol: '$', code: 'USD' },
+    VND: { symbol: '₫', code: 'VND' }
+};
+
+const SLIDER_CONFIG_BY_CURR = {
+    LAK: { min: 100000, max: 100000000, step: 100000, defaultVal: 22400000 },
+    VND: { min: 100000, max: 100000000, step: 100000, defaultVal: 25800000 },
+    USD: { min: 10, max: 5000, step: 10, defaultVal: 1000 }
+};
+
+function normalizeOwnerName(name) {
+    return String(name || '').trim().toLowerCase().replace(/\s+/g, ' ');
+}
+
+function getActiveCustomerSession() {
+    try {
+        const raw = sessionStorage.getItem(AUTH_SESSION_KEY) || localStorage.getItem(AUTH_SESSION_KEY);
+        return raw ? JSON.parse(raw) : null;
+    } catch (e) {
+        return null;
+    }
+}
+
+function getTodayStr() {
+    const d = new Date();
+    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+}
+
+function getNowTimeStr() {
+    return new Date().toLocaleTimeString('lo-LA', { hour: '2-digit', minute: '2-digit' });
+}
+
+function shiftDayIso(offsetDays) {
+    const d = new Date();
+    d.setDate(d.getDate() + offsetDays);
+    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+}
+
+// ແປງຈຳນວນເງິນຈາກສະກຸນ curr ໄປເປັນ USD (ໃຊ້ຄິດໄລ່ dailyUsedUsd / dailyLimitUsd ໃນ Frontend)
+function convertToUsd(amount, curr = 'USD') {
+    const code = String(curr || 'USD').toUpperCase();
+    const rate = RATES_PER_USD[code] || 1;
+    return Number(amount || 0) / rate;
+}
+
+// ແປງຈຳນວນເງິນຈາກ USD ໄປເປັນສະກຸນ curr
+function convertFromUsd(amountUsd, curr = 'LAK') {
+    const code = String(curr || 'LAK').toUpperCase();
+    const rate = RATES_PER_USD[code] || 1;
+    return Math.round((Number(amountUsd || 0) * rate + Number.EPSILON) * 100) / 100;
+}
+
+// ດຶງວົງເງິນຕໍ່ມື້ຕາມສະກຸນທີ່ເລືອກ
+function getDailyLimitForCurrency(curr = 'LAK', state = null) {
+    const code = String(curr || 'LAK').toUpperCase();
+    if (state && state.dailyLimits && Number(state.dailyLimits[code]) > 0) {
+        return Number(state.dailyLimits[code]);
+    }
+    if (DAILY_LIMITS_BY_CURR[code]) {
+        return DAILY_LIMITS_BY_CURR[code];
+    }
+    const limitUsd = (state && Number(state.dailyLimitUsd)) || 1000;
+    return convertFromUsd(limitUsd, code);
+}
+
+function createInitialBankState() {
+    const today = getTodayStr();
+    const nowTime = getNowTimeStr();
+    const sess = getActiveCustomerSession();
+    const ownerLabel = (sess && sess.customerName) ? String(sess.customerName).trim() : 'Vongvilay SAISATHONE';
+    const primaryAccNum = (sess && sess.accountId) ? String(sess.accountId).trim() : '99922256';
+    const secondaryAccNum = primaryAccNum === '101681688' ? '99922256' : '101681688';
+
+    return {
+        ownerName: ownerLabel,
+        currency: 'LAK',
+        activeSection: 'overview',
+        selectedAccountId: primaryAccNum,
+        dailyLimitUsd: 1000,
+        dailyLimits: { ...DAILY_LIMITS_BY_CURR },
+        dailyUsedUsd: 0,
+        dailyUsageDate: today,
+        cardSettings: {
+            holder: ownerLabel,
+            maskedNumber: '4532 •••• •••• 8894',
+            fullNumber: '4532 8819 0421 8894',
+            expiryCvv: '12/29 • 742',
+            maskedExpiryCvv: '12/29 • •••',
+            unmasked: false,
+            frozen: false,
+            onlineEnabled: true,
+            alertsEnabled: true
+        },
+        accounts: [
+            { id: primaryAccNum, name: ownerLabel, subLabel: 'Primary Account', accNumber: primaryAccNum, balanceUsd: 0, frozen: false, accent: 'cyan' },
+            { id: secondaryAccNum, name: ownerLabel, subLabel: 'Secondary Account', accNumber: secondaryAccNum, balanceUsd: 0, frozen: false, accent: 'emerald' }
+        ],
+        recipients: [
+            { id: 'rec_1', name: 'ສົມໃຈ ວົງສະຫວັນ', accNumber: '010-12-7738190', tag: 'ໝູ່ / ເພື່ອນຮ່ວມງານ' },
+            { id: 'rec_2', name: 'ຄຳພັນ ໄຊຍະສິດ', accNumber: '020-15-6620118', tag: 'ຄອບຄົວ' }
+        ],
+        transactions: [
+            {
+                id: 'tx_demo_1',
+                kind: 'in',
+                fromAccountId: 'EXTERNAL',
+                toAccountId: primaryAccNum,
+                timestamp: Date.now() - 3600000,
+                title: `ຮັບເງິນເຂົ້າບັນຊີ ${primaryAccNum}`,
+                category: 'ລາຍຮັບ/ເງິນເດືອນ',
+                accountName: primaryAccNum,
+                amountUsd: 100,
+                note: 'ຍອດຕົວຢ່າງເລີ່ມຕົ້ນ',
+                date: today,
+                time: nowTime,
+                status: 'ສຳເລັດ'
             }
-        }
-
-        function getTodayStr() {
-            const d = new Date();
-            return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
-        }
-
-        function getNowTimeStr() {
-            return new Date().toLocaleTimeString('lo-LA', { hour: '2-digit', minute: '2-digit' });
-        }
-
-        function shiftDayIso(offsetDays) {
-            const d = new Date();
-            d.setDate(d.getDate() + offsetDays);
-            return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
-        }
-
-        function createInitialBankState() {
-            const today = getTodayStr();
-            const nowTime = getNowTimeStr();
-            const sess = getActiveCustomerSession();
-            const ownerLabel = (sess && sess.customerName) ? String(sess.customerName).trim() : 'Vongvilay SAISATHONE';
-            const primaryAccNum = (sess && sess.accountId) ? String(sess.accountId).trim() : '99922256';
-            const secondaryAccNum = primaryAccNum === '101681688' ? '99922256' : '101681688';
-
-            return {
-                ownerName: ownerLabel,
-                currency: 'LAK',
-                activeSection: 'overview',
-                selectedAccountId: primaryAccNum,
-                dailyLimitUsd: 1000, // = 23,000,000 ₭ = 24,500,000 ₫ = $1,000
-                dailyUsedUsd: 0,
-                dailyUsageDate: today,
-                cardSettings: {
-                    holder: ownerLabel,
-                    maskedNumber: '4532 •••• •••• 8894',
-                    fullNumber: '4532 8819 0421 8894',
-                    expiryCvv: '12/29 • 742',
-                    maskedExpiryCvv: '12/29 • •••',
-                    unmasked: false,
-                    frozen: false,
-                    onlineEnabled: true,
-                    alertsEnabled: true
-                },
-                accounts: [
-                    { id: primaryAccNum, name: ownerLabel, subLabel: 'Primary Account', accNumber: primaryAccNum, balanceUsd: 0, frozen: false, accent: 'cyan' },
-                    { id: secondaryAccNum, name: ownerLabel, subLabel: 'Secondary Account', accNumber: secondaryAccNum, balanceUsd: 0, frozen: false, accent: 'emerald' }
-                ],
-                recipients: [
-                    { id: 'rec_1', name: 'ສົມໃຈ ວົງສະຫວັນ', accNumber: '010-12-7738190', tag: 'ໝູ່ / ເພື່ອນຮ່ວມງານ' },
-                    { id: 'rec_2', name: 'ຄຳພັນ ໄຊຍະສິດ', accNumber: '020-15-6620118', tag: 'ຄອບຄົວ' }
-                ],
-                transactions: [
-                    {
-                        id: 'tx_demo_1',
-                        kind: 'in',
-                        fromAccountId: 'EXTERNAL',
-                        toAccountId: primaryAccNum,
-                        timestamp: Date.now() - 3600000,
-                        title: `ຮັບເງິນເຂົ້າບັນຊີ ${primaryAccNum}`,
-                        category: 'ລາຍຮັບ/ເງິນເດືອນ',
-                        accountName: primaryAccNum,
-                        amountUsd: 100,
-                        note: 'ຍອດຕົວຢ່າງເລີ່ມຕົ້ນ',
-                        date: today,
-                        time: nowTime,
-                        status: 'ສຳເລັດ'
-                    }
-                ]
-            };
-        }
-
+        ]
+    };
+}
         let bankState = createInitialBankState();
 
         const DEFAULT_GAS_URL = 'https://script.google.com/macros/s/AKfycbwr8hX_Oihm8QJcoUOU3-bNfzpS0vkoE54ZnK_xfsddCh2fSFzwQ6TbhL5vlaprl5lR/exec';
